@@ -76,6 +76,7 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
 .card{background:var(--card);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);border-left:4px solid var(--primary);position:relative}
 .card.ending{border-left-color:var(--danger)}
 .card.upcoming{border-left-color:var(--success)}
+.card.later{border-left-color:#94a3b8}
 .card.ended{border-left-color:#cbd5e1;opacity:.72}
 .card.done{border-left-color:#cbd5e1;background:linear-gradient(180deg,#fafbfc 0%,#eef1f5 100%);opacity:.56;filter:grayscale(.75);transition:opacity .2s,filter .2s}
 .card.done:hover{opacity:.9;filter:grayscale(.25)}
@@ -94,6 +95,7 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
 .status-tag.ending{background:var(--danger-bg);color:var(--danger)}
 .status-tag.ongoing{background:#edf2ff;color:var(--primary)}
 .status-tag.upcoming{background:var(--success-bg);color:var(--success)}
+.status-tag.later{background:#f1f3f9;color:#64748b}
 .status-tag.ended{background:#eef0f5;color:#9aa3b2}
 .card h3{font-size:15px;font-weight:700;margin:2px 0 6px;line-height:1.4}
 .meta{font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
@@ -125,6 +127,14 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
 .steps h4{font-size:13px;color:var(--primary);margin-bottom:6px}
 .steps ol{margin-left:18px;font-size:13px;color:#495057}
 .steps li{margin:3px 0}
+.follow-ops{display:flex;gap:8px;margin-bottom:10px}
+.follow-list{display:grid;gap:8px;max-height:46vh;overflow:auto}
+.follow-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;background:#fafbfe;transition:.15s}
+.follow-item:hover{border-color:var(--primary)}
+.follow-item input{width:17px;height:17px;accent-color:var(--primary);cursor:pointer;flex-shrink:0}
+.follow-item .gdot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.follow-item .gname{font-size:14px;font-weight:700;flex:1}
+.follow-item .gcnt{font-size:11px;color:var(--muted)}
 .modal-foot{display:flex;gap:8px;margin-top:16px}
 .btn-primary{flex:1;background:var(--primary);color:#fff;border:none;border-radius:10px;padding:11px;font-size:14px;font-weight:700;cursor:pointer}
 .btn-ghost{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:10px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer}
@@ -170,6 +180,7 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
   <div class="toolbar">
     <div class="tabs" id="gameTabs"></div>
     <div class="search-row">
+      <button class="mini-btn" id="followBtn" style="border-color:var(--primary);color:var(--primary);background:#edf2ff">🎮 关注游戏</button>
       <input class="search" id="search" type="search" placeholder="搜索活动名称、奖励…">
       <button class="mini-btn" id="notifyBtn">🔔 开启通知</button>
       <button class="mini-btn" id="exportBtn">📅 导出全部日历</button>
@@ -180,11 +191,12 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
   <div id="content"></div>
 
   <div class="info">
-    <b>关于AQI百宝箱之活动哨</b> · 面向上班族的多游戏活动时间线提醒工具。内置数据依据官方公告与公开活动日历整理，<b>基准日 2026-12-25</b>，仅供速览，具体时间请以游戏内公告为准。<br>
+    <b>关于AQI百宝箱之活动哨</b> · 面向上班族的多游戏活动时间线提醒工具。已内置洛克王国：世界、洛克王国（页游）、饥困荒野、云顶之弈、金铲铲之战、QQ农场、QQ飞车手游、王者荣耀、第五人格共 <b>9 款游戏</b> 的近期活动，依据官方公告与公开活动日历整理，<b>基准日 2026-12-26</b>，仅供速览，具体时间请以游戏内公告为准。<br>
+    <b>关注游戏</b>：点「🎮 关注游戏」勾选你玩的游戏，首页时间线、统计、浏览器通知、导出日历都<b>只针对已关注的游戏</b>生效，不关心的游戏不展示也不推送；首次打开默认关注全部游戏，随时可调整。<br>
     <b>添加到桌面</b>：点右上角「＋ 添加到桌面」，会自动识别你当前浏览器并给出对应步骤。Chrome / Edge / 安卓浏览器可一键安装，iPhone 用 Safari「分享 → 添加到主屏幕」，Firefox 用「创建快捷方式」；若是在微信里打开，先点「··· → 在浏览器打开」再添加。添加后可像 App 一样全屏打开，支持离线查看。<br>
-    <b>提醒方式</b>：点「加入日历」会下载 .ics 日历文件，导入手机/电脑日历后由系统闹钟准时提醒；「关注活动」配合浏览器通知，在打开页面时对临期活动给出提醒。<br>
+    <b>提醒方式</b>：点「加入日历」会下载 .ics 日历文件，导入手机/电脑日历后由系统闹钟准时提醒；「关注活动」配合浏览器通知，在打开页面时对已关注游戏的临期活动给出提醒。<br>
     <b>标记完成 / 不想关注</b>：做过的活动点「✓ 标记完成」，不感兴趣的点「🚫 不想关注」，两者效果相同——不再提醒、自动移到列表末尾对应分组并灰色渐隐；需要时点「↩ 恢复提醒 / ↩ 恢复关注」即可放回时间线。记录仅保存在本机浏览器。
-    <div style="margin-top:8px"><button class="act-btn" id="demoBtn">🔍 按基准日 12-25 预览数据</button></div>
+    <div style="margin-top:8px"><button class="act-btn" id="demoBtn">🔍 按基准日 12-26 预览数据</button></div>
   </div>
 </div>
 
@@ -217,6 +229,17 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
   </div>
 </div>
 
+<!-- 关注游戏弹窗 -->
+<div class="mask" id="followMask">
+  <div class="modal">
+    <h2>选择关注的游戏</h2>
+    <p class="sub">只展示与提醒你勾选的游戏活动，随时可调整</p>
+    <div class="follow-ops"><button class="act-btn" id="followAll">全选</button><button class="act-btn" id="followNone">全不选</button></div>
+    <div id="followList" class="follow-list"></div>
+    <div class="modal-foot"><button class="btn-ghost" id="followCancel">取消</button><button class="btn-primary" id="followSave">保存关注</button></div>
+  </div>
+</div>
+
 <!-- 提醒提前量弹窗 -->
 <div class="mask" id="leadMask">
   <div class="modal">
@@ -230,10 +253,17 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
 <div class="toast" id="toast"></div>
 
 <script>
-// ===== 内置真实活动数据（基准日 2026-12-25，依据官方公告与公开活动日历整理）=====
+// ===== 内置真实活动数据（基准日 2026-12-26，依据官方公告与公开活动日历整理）=====
 const GAMES = [
   {key:'roco-world',name:'洛克王国：世界',color:'#3b5bdb'},
   {key:'roco-web',name:'洛克王国（页游）',color:'#f76707'},
+  {key:'jikun',name:'饥困荒野',color:'#2b8a3e'},
+  {key:'tft',name:'云顶之弈',color:'#7048e8'},
+  {key:'jcc',name:'金铲铲之战',color:'#d6336c'},
+  {key:'qqfarm',name:'QQ农场',color:'#82c91e'},
+  {key:'qqspeed',name:'QQ飞车手游',color:'#fa5252'},
+  {key:'wzry',name:'王者荣耀',color:'#f59f00'},
+  {key:'dwrg',name:'第五人格',color:'#343a40'},
 ];
 const BUILTIN = [
   {key:'rw-s1',gameKey:'roco-world',title:'寻找，圣龙的宝藏！',start:'2026-12-11',end:'2026-12-25',category:'版本活动',reward:'圣龙宝藏赛季内容',source:'官方活动日历'},
@@ -264,24 +294,109 @@ const BUILTIN = [
   {key:'rp-s8',gameKey:'roco-web',title:'百花陷阱（VIP）',start:'2026-12-18',end:'2027-01-28',category:'本周活动',reward:'百花晶灵',source:'12/18 更新速递'},
   {key:'rp-s9',gameKey:'roco-web',title:'藕霸驾到',start:'2026-12-11',end:'2026-12-31',category:'精彩继续',reward:'藕丝泥霸、枫雪颂歌·哪吒',source:'12/18 更新速递'},
   {key:'rp-s10',gameKey:'roco-web',title:'枫雪共鸣',start:'2026-12-11',end:'2027-01-21',category:'精彩继续',reward:'冰龙宝宝至冰龙王',source:'12/18 更新速递'},
+
+  // ===== 饥困荒野（官方公众号 / 腾讯新闻 / 更新公告）=====
+  {key:'jk-1',gameKey:'jikun',title:'冬愿庆典',start:'2026-12-22',end:'2027-01-11',category:'版本活动',reward:'限定料理、冬日摇铃、动物号角、寒冬余欢',source:'官方公众号 12/22'},
+  {key:'jk-2',gameKey:'jikun',title:'按图索骥·八骏图',start:'2026-12-15',end:'2027-01-11',category:'版本活动',reward:'马年特辑装饰品、时光水晶、绿洲奖章',source:'官方公众号 12/15'},
+  {key:'jk-3',gameKey:'jikun',title:'《绿洲之诗》首个沙盒赛季',start:'2026-12-11',end:'2027-01-11',category:'赛季',reward:'武器棱晶、宠物辉石、岩浆虫跑轮蓝图、段位奖励',source:'官方公众号 12/15'},
+  {key:'jk-4',gameKey:'jikun',title:'绮梦新颜',start:'2026-12-18',end:'2027-01-11',category:'限时活动',reward:'化妆包、线团、魔术烟花',source:'12/18 更新公告'},
+  {key:'jk-5',gameKey:'jikun',title:'生存补给·讨伐悬赏',start:'2026-12-22',end:'2027-01-11',category:'限时活动',reward:'每日首杀首领稀有战利品掉落提升',source:'12/18 更新公告'},
+  {key:'jk-6',gameKey:'jikun',title:'生存补给·惊喜派送',start:'2026-12-22',end:'2027-01-11',category:'限时活动',reward:'拓片、硬币',source:'12/18 更新公告'},
+  {key:'jk-7',gameKey:'jikun',title:'疯狂马戏团（每周限时开放）',start:'2026-12-11',end:'2027-01-11',category:'周期活动',reward:'周一至周四 18:00-24:00 / 周末全天开放',source:'12/11 更新公告'},
+  {key:'jk-8',gameKey:'jikun',title:'三日之约',start:'2026-12-12',end:'2026-12-14',category:'福利',reward:'化妆包、随机化妆刷、洛币×300',source:'12/11 更新公告'},
+
+  // ===== 云顶之弈（lol.qq.com 官网 / 官方公众号）=====
+  {key:'tft-1',gameKey:'tft',title:'第19赛季「棱彩音乐盛典」',start:'2026-12-03',end:'2027-04-21',category:'赛季',reward:'全新羁绊乐队、离子火花、弈子机制回归',source:'英雄联盟官网'},
+  {key:'tft-2',gameKey:'tft',title:'弈路同行·致谢回馈',start:'2026-12-03',end:'2027-01-06',category:'福利',reward:'完成1场领500云石、20场免费得随机神话级道具',source:'英雄联盟官网'},
+  {key:'tft-3',gameKey:'tft',title:'乐队人气记录活动（每日对局）',start:'2026-12-10',end:'2027-01-06',category:'限时活动',reward:'第19赛季通用召唤券、三星小小英雄',source:'官方公众号 12/16'},
+  {key:'tft-4',gameKey:'tft',title:'离子火花系列道具收藏',start:'2026-12-03',end:'2027-01-26',category:'限时活动',reward:'云石、神话徽章、神话级进攻特效、传说级传送门',source:'英雄联盟官网'},
+  {key:'tft-5',gameKey:'tft',title:'圣堂 离子火花 小小格温 召唤',start:'2026-12-03',end:'2027-02-24',category:'商城限时',reward:'圣堂级弈士形象「小小格温」',source:'英雄联盟官网'},
+  {key:'tft-6',gameKey:'tft',title:'离子火花闪闪镇 夺宝',start:'2026-12-03',end:'2027-02-24',category:'商城限时',reward:'闪闪镇棋盘及系列小小英雄',source:'英雄联盟官网'},
+  {key:'tft-7',gameKey:'tft',title:'DJ 小小亚索 携专属进攻特效登场',start:'2026-12-16',end:'2027-01-06',category:'限时活动',reward:'DJ 小小亚索、专属进攻特效',source:'官方公众号 12/16'},
+
+  // ===== 金铲铲之战（jcc.qq.com 官网 / 12/24 更新公告）=====
+  {key:'jcc-1',gameKey:'jcc',title:'第19赛季「棱彩音乐盛典」',start:'2026-12-03',end:'2027-04-23',category:'赛季',reward:'新赛季上线、PC端Beta双端互通',source:'金铲铲官网'},
+  {key:'jcc-2',gameKey:'jcc',title:'棱彩音乐盛典·豪华宝典',start:'2026-12-03',end:'2027-04-23',category:'赛季',reward:'高能流行·小小璐璐、星灵币×60、4-5费自选徽章盒',source:'金铲铲官网'},
+  {key:'jcc-3',gameKey:'jcc',title:'黏黏的赠礼',start:'2026-12-03',end:'2026-12-31',category:'福利',reward:'免费领棱彩音乐盛典·黏黏1-3星、蔚蓝唱片攻击特效',source:'官方公众号'},
+  {key:'jcc-4',gameKey:'jcc',title:'焕新庆典免费礼包',start:'2026-12-03',end:'2026-12-31',category:'福利',reward:'蓝色宝石×10、990-400与4900-600点券代金券(12/31过期)',source:'金铲铲官网'},
+  {key:'jcc-5',gameKey:'jcc',title:'符石精粹礼',start:'2026-12-03',end:'2027-04-23',category:'限时活动',reward:'符石精粹、周目标强化符石随机礼盒、周末2倍加速',source:'官方公众号'},
+  {key:'jcc-6',gameKey:'jcc',title:'大橘大利·周末活动',start:'2026-12-25',end:'2026-12-27',category:'周末活动',reward:'全传送门奖励替换为等价金橘、轮转商店全传说卡',source:'12/24 更新公告'},
+  {key:'jcc-7',gameKey:'jcc',title:'冰雪节小镇·竞技场限时折扣',start:'2026-12-25',end:'2027-01-01',category:'商城限时',reward:'首周4950点券（1/1起恢复9900）',source:'12/24 更新公告'},
+  {key:'jcc-8',gameKey:'jcc',title:'离子火花粉丝后援会·婉婉 限时返场',start:'2026-12-25',end:'2027-01-01',category:'商城限时',reward:'首周990点券（1/1起恢复5500）',source:'12/24 更新公告'},
+  {key:'jcc-9',gameKey:'jcc',title:'宝库限时返场（至臻·小小辛德拉等）',start:'2026-12-28',end:'2027-04-23',category:'商城限时',reward:'至臻·桃香汤圆仙子·小小辛德拉、年糕鱼仙子·小小卡莎',source:'12/24 更新公告'},
+  {key:'jcc-10',gameKey:'jcc',title:'全国公开赛·全民赛道·巅峰赛',start:'2026-12-28',end:'2027-01-17',category:'赛事',reward:'巅峰圣灵·小马、地区排名称号、全国64强晋级',source:'12/24 更新公告'},
+  {key:'jcc-11',gameKey:'jcc',title:'离子火花补给站',start:'2026-12-03',end:'2026-12-06',category:'福利',reward:'共计7次棱彩召唤机会',source:'金铲铲官网'},
+
+  // ===== QQ农场（官方 QQ频道 / 腾讯新闻 / 新浪）=====
+  {key:'nf-1',gameKey:'qqfarm',title:'雪乡围炉·祈愿',start:'2026-12-24',end:'2027-01-10',category:'版本活动',reward:'雪乡围炉套装、极光夜景、雪乡变异、雪球使坏道具',source:'官方 12/23'},
+  {key:'nf-2',gameKey:'qqfarm',title:'雪乡围炉·兑换延长',start:'2027-01-11',end:'2027-01-13',category:'福利',reward:'星尘兑换限定雪乡装扮与种子礼包（仅保留兑换）',source:'官方 12/23'},
+  {key:'nf-3',gameKey:'qqfarm',title:'川蜀纪行（宠物游历）',start:'2026-12-11',end:'2027-01-09',category:'版本活动',reward:'熊猫汤泉装扮、川蜀远山装扮',source:'新浪 12/11'},
+  {key:'nf-4',gameKey:'qqfarm',title:'宠物游历玩法上线（常驻）',start:'2026-12-11',end:'2027-01-09',category:'版本活动',reward:'明信片、特色种子、文创藏品',source:'官方 12/10'},
+  {key:'nf-5',gameKey:'qqfarm',title:'闪耀变异 / 金豆豆翻倍',start:'2026-12-17',end:'2027-01-09',category:'限时活动',reward:'动物闪耀变异、牧场加成、金豆豆翻倍',source:'官方动态 12/17'},
+  {key:'nf-6',gameKey:'qqfarm',title:'魔方16周年农场福利口令码',start:'2026-12-03',end:'2026-12-10',category:'福利',reward:'口令码兑换奖励',source:'官方动态 12/03'},
+
+  // ===== QQ飞车手游（speedm.qq.com 官网 / 腾讯新闻）=====
+  {key:'fc-1',gameKey:'qqspeed',title:'S56赛季「街城嘉年华」',start:'2026-12-24',end:'2027-03-04',category:'赛季',reward:'套装冰瑶云赋、赛车皮肤兰博基尼Veneno 青瓷素梅',source:'飞车官网'},
+  {key:'fc-2',gameKey:'qqspeed',title:'全新玩法「街城争锋」',start:'2026-12-24',end:'2027-03-04',category:'版本活动',reward:'免费兑换兰博基尼Veneno 星穹幻翼、月落星筵套装',source:'飞车官网'},
+  {key:'fc-3',gameKey:'qqspeed',title:'九周年庆·登录送钻石点券',start:'2026-12-24',end:'2027-01-03',category:'福利',reward:'1000钻石+99999点券（12/26登录领500钻石）',source:'腾讯新闻 12/23'},
+  {key:'fc-4',gameKey:'qqspeed',title:'免费送A车 兰博基尼Veneno',start:'2026-12-24',end:'2027-03-03',category:'福利',reward:'永久A车兰博基尼Veneno及配套大喷/车轮/称号',source:'腾讯新闻 12/23'},
+  {key:'fc-5',gameKey:'qqspeed',title:'羊年限定S联赛车免费得',start:'2026-12-28',end:'2027-03-07',category:'福利',reward:'必得其中一辆永久羊年限定S联赛车',source:'腾讯新闻 12/23'},
+  {key:'fc-6',gameKey:'qqspeed',title:'穹顶奇愿幻生水晶免费送',start:'2026-12-21',end:'2027-01-24',category:'福利',reward:'每日1局累计最高120个幻生水晶',source:'腾讯新闻 12/23'},
+  {key:'fc-7',gameKey:'qqspeed',title:'「我们9爱玩」飞饰免费送',start:'2026-12-26',end:'2027-01-27',category:'福利',reward:'纪念币抽奖最多14个必得飞饰（需铂金段位）',source:'腾讯新闻 12/23'},
+  {key:'fc-8',gameKey:'qqspeed',title:'解锁城市站点·异形A车&语音包',start:'2026-12-26',end:'2027-01-25',category:'限时活动',reward:'异形A车、趣味方言语音包',source:'腾讯新闻 12/23'},
+  {key:'fc-9',gameKey:'qqspeed',title:'周年回顾·九年车手称号免费领',start:'2026-12-24',end:'2027-01-20',category:'福利',reward:'按注册年限领1-9年车手称号',source:'腾讯新闻 12/23'},
+  {key:'fc-10',gameKey:'qqspeed',title:'S20排位巅峰赛',start:'2027-01-08',end:'2027-03-04',category:'赛事',reward:'巅峰赛专属奖励',source:'飞车官网'},
+  {key:'fc-11',gameKey:'qqspeed',title:'安卓不删档体验服开放',start:'2026-12-18',end:'2026-12-31',category:'测试',reward:'7天机甲、7天A车、金币科技点体验福利',source:'官方公众号'},
+  {key:'fc-12',gameKey:'qqspeed',title:'兰博基尼Veneno 周年限时特性',start:'2026-12-24',end:'2027-04-26',category:'版本活动',reward:'周年限时特性生效',source:'飞车官网'},
+
+  // ===== 王者荣耀（pvp.qq.com 官网 / 官方公众号）=====
+  {key:'wz-1',gameKey:'wzry',title:'S46赛季「八方大吉」',start:'2026-12-29',end:'2027-03-31',category:'赛季',reward:'新英雄伏鹤免费获取、苏烈-逆神者、干将莫邪-古堡魅影、210星币',source:'官方公众号（结束时间以游戏内为准）'},
+  {key:'wz-2',gameKey:'wzry',title:'皮肤碎片补给站',start:'2026-12-17',end:'2026-12-28',category:'福利',reward:'登录对局最多得皮肤碎片×15',source:'12/17 更新公告'},
+  {key:'wz-3',gameKey:'wzry',title:'一元通行证·1元抽返场皮肤',start:'2026-12-17',end:'2026-12-31',category:'福利',reward:'暖冬瓷语礼包（程咬金-暖冬絮语、露娜-瓷语鉴心），进阶领奖延至1/7',source:'官方公告'},
+  {key:'wz-4',gameKey:'wzry',title:'暖冬瓷语礼包上架',start:'2026-12-17',end:'2027-01-07',category:'商城限时',reward:'20点券/个 限购100个，累计100次必得暖冬絮语和瓷语鉴心',source:'12/17 更新公告'},
+  {key:'wz-5',gameKey:'wzry',title:'星币商城·元流之子-雪原奇妙夜套装',start:'2026-12-24',end:'2027-03-31',category:'商城限时',reward:'套装800星币 / 发型200星币 / 连体衣600星币',source:'12/17 更新公告'},
+  {key:'wz-6',gameKey:'wzry',title:'送海月全新皮肤「海月-绮幕星辉」',start:'2026-12-10',end:'2027-01-03',category:'福利',reward:'完成登录对局任务免费兑换',source:'官方公众号'},
+  {key:'wz-7',gameKey:'wzry',title:'2026刘邦戈娅源梦皮肤设计大赛投稿',start:'2026-12-03',end:'2027-02-14',category:'共创活动',reward:'源梦·百艺星秀场主题皮肤共创',source:'12/3 更新公告'},
+  {key:'wz-8',gameKey:'wzry',title:'TiMi18周年活动·语音资源上架',start:'2026-12-03',end:'2027-01-03',category:'福利',reward:'限定活动语音全额抵扣优惠券、20星币语音',source:'12/3 更新公告'},
+
+  // ===== 第五人格（官方公众号维护公告 / 12月活动日历）=====
+  {key:'dw-1',gameKey:'dwrg',title:'全新剧情资料片《分歧点》版本',start:'2026-12-10',end:'2026-12-31',category:'版本活动',reward:'登录领第四十六赛季·精华2×10、雕刻家-恶的雏形',source:'12/10 维护公告'},
+  {key:'dw-2',gameKey:'dwrg',title:'第五人格×B.Duck 联动返场',start:'2026-12-10',end:'2027-01-06',category:'联动',reward:'26号守卫-B.Duck等联动时装、头像、涂鸦、随身物品',source:'12/10 维护公告'},
+  {key:'dw-3',gameKey:'dwrg',title:'圣夜魔法之旅·圣诞主题活动',start:'2026-12-17',end:'2027-01-06',category:'限时活动',reward:'圣诞活动时装二选一、奇珍家具圣诞灯牌',source:'12月活动日历'},
+  {key:'dw-4',gameKey:'dwrg',title:'PVE玩法「救赎的歧路」',start:'2026-12-17',end:'2027-01-06',category:'限时活动',reward:'头像框、成就标签',source:'12月活动日历'},
+  {key:'dw-5',gameKey:'dwrg',title:'深渊的呼唤X·愚人船（预热报名）',start:'2026-12-24',end:'2026-12-31',category:'赛事',reward:'盛典报名（至1/10）、往期深渊内容限时返场',source:'12/24 维护公告'},
+  {key:'dw-6',gameKey:'dwrg',title:'元旦活动「奇想友人屋」',start:'2026-12-24',end:'2027-01-06',category:'版本活动',reward:'家具、动作特效、侧写装饰、记忆珍宝·旧赛季×5',source:'12/24 维护公告'},
+  {key:'dw-7',gameKey:'dwrg',title:'圣诞限时玩法',start:'2026-12-24',end:'2027-01-06',category:'限时活动',reward:'拾取圣诞礼物获彩蛋技能',source:'12/24 维护公告'},
+  {key:'dw-8',gameKey:'dwrg',title:'「冬夜寻礼之旅」活动（延长）',start:'2026-12-24',end:'2027-01-13',category:'限时活动',reward:'圣诞活动奖励',source:'12/24 维护公告'},
+  {key:'dw-9',gameKey:'dwrg',title:'真理之下·渔女《沉睡净土的引梦人》礼包',start:'2026-12-24',end:'2027-01-30',category:'商城限时',reward:'渔女-引梦人、入梦之刃，8折1316回声',source:'12/24 维护公告'},
+  {key:'dw-10',gameKey:'dwrg',title:'2026 IVL秋季总决赛观赛',start:'2026-12-24',end:'2027-01-20',category:'赛事',reward:'赛季精华、碎片、线索、金苹果',source:'12/24 维护公告'},
+  {key:'dw-11',gameKey:'dwrg',title:'随笔浮想·圣诞降临',start:'2026-12-24',end:'2027-01-13',category:'版本活动',reward:'圣诞主题地图，碎片×80、线索×50',source:'12/24 维护公告'},
+  {key:'dw-12',gameKey:'dwrg',title:'牛仔（凯文·阿尤索）角色日',start:'2026-12-25',end:'2026-12-27',category:'角色日',reward:'角色日专属奖励（12/26-27二次开放）',source:'12/24 维护公告'},
+  {key:'dw-13',gameKey:'dwrg',title:'深渊珍宝X开放（第四十六赛季精华）',start:'2026-12-31',end:'2027-01-14',category:'赛季',reward:'稀世时装红夫人-祸端、奇珍时装幻灯师等',source:'12/24 维护公告'},
 ];
 
 // ===== 本地状态 =====
-const LS = {watch:'hs_watch_v1', custom:'hs_custom_v1', lead:'hs_lead_v1', done:'hs_done_v1', mute:'hs_mute_v1'};
+const LS = {watch:'hs_watch_v1', custom:'hs_custom_v1', lead:'hs_lead_v1', done:'hs_done_v1', mute:'hs_mute_v1', follow:'hs_follow_v1'};
 const read = (k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const write = (k,v)=>localStorage.setItem(k,JSON.stringify(v));
 let watch = read(LS.watch,{});
 let custom = read(LS.custom,[]);
 let done = read(LS.done,{});
 let mute = read(LS.mute,{});
-let curGame = 'all', keyword = '', demoDate = null, leadTarget = null;
+// 关注的游戏 key 数组；null 表示首次使用，默认关注全部游戏
+let follow = read(LS.follow,null);
+let curGame = 'all', keyword = '', demoDate = null, leadTarget = null, pickFollow = [];
+
+function allGameKeys(){return GAMES.map(g=>g.key).concat(custom.map(c=>c.gameKey).filter(k=>k&&!GAMES.some(g=>g.key===k)))}
+function followedKeys(){return follow===null?allGameKeys():follow}
+function isFollowed(k){return followedKeys().indexOf(k)>=0}
 
 const todayStr = ()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const baseToday = ()=>demoDate || todayStr();
 function days(a,b){return Math.round((new Date(b.replace(/-/g,'/')+' 00:00:00')-new Date(a.replace(/-/g,'/')+' 00:00:00'))/86400000)}
 function decorate(a,t){
   const left=days(t,a.end), toStart=days(t,a.start);
-  let status='future',label=toStart+' 天后上线';
+  let status='later',label=toStart+' 天后上线';
   if(toStart>0){if(toStart<=7)status='upcoming'}
   else if(left<0){status='ended';label='已结束'}
   else if(left<=3){status='ending';label=left===0?'今日到期':'剩 '+left+' 天'}
@@ -300,23 +415,29 @@ function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t
 // ===== 渲染 =====
 function render(){
   const t=baseToday();
-  const list=allActivities().map(a=>decorate(a,t)).filter(a=>{
+  // 只保留「已关注游戏」的活动，推送与展示口径一致
+  const followed=allActivities().filter(a=>isFollowed(a.gameKey)).map(a=>decorate(a,t));
+  const list=followed.filter(a=>{
     if(curGame!=='all' && a.gameKey!==curGame)return false;
     if(keyword && !((a.title||'')+(a.reward||'')+(a.category||'')+(gameInfo(a.gameKey).name||'')).toLowerCase().includes(keyword))return false;
     return true;
   });
-  // 统计（全量，便于一眼看全局）
-  const all=allActivities().map(a=>decorate(a,t));
+  // 统计（仅已关注游戏，便于一眼看自己关心的范围）
+  const all=followed;
   document.getElementById('stEnding').textContent=all.filter(a=>a.status==='ending').length;
   document.getElementById('stOngoing').textContent=all.filter(a=>a.status==='ongoing').length;
-  document.getElementById('stUpcoming').textContent=all.filter(a=>a.status==='upcoming').length;
-  document.getElementById('stWatch').textContent=Object.keys(watch).filter(k=>!done[k]&&!mute[k]).length;
+  document.getElementById('stUpcoming').textContent=all.filter(a=>a.status==='upcoming'||a.status==='later').length;
+  document.getElementById('stWatch').textContent=Object.keys(watch).filter(k=>!done[k]&&!mute[k]&&all.some(a=>a.key===k)).length;
   document.getElementById('todayText').textContent=(demoDate?'预览基准日 ':'今天 ')+t;
-  document.getElementById('demoTip').textContent=demoDate?'（演示模式）':'数据基准日 2026-12-25';
+  document.getElementById('demoTip').textContent=demoDate?'（演示模式）':'数据基准日 2026-12-26';
+  // 关注游戏按钮角标
+  const fb=document.getElementById('followBtn');
+  if(fb)fb.textContent='🎮 关注游戏 ('+followedKeys().length+'/'+allGameKeys().length+')';
 
-  // 游戏筛选
-  const tabs=[{key:'all',name:'全部游戏',color:'#3b5bdb'}].concat(GAMES);
-  custom.forEach(c=>{if(!tabs.some(x=>x.key===c.gameKey))tabs.push({key:c.gameKey,name:c.gameName||'自定义游戏',color:'#0ca678'})});
+  // 游戏筛选（只列已关注的游戏）
+  const tabs=[{key:'all',name:'全部关注',color:'#3b5bdb'}].concat(GAMES.filter(g=>isFollowed(g.key)));
+  custom.forEach(c=>{if(!tabs.some(x=>x.key===c.gameKey)&&isFollowed(c.gameKey))tabs.push({key:c.gameKey,name:c.gameName||'自定义游戏',color:'#0ca678'})});
+  if(curGame!=='all'&&!tabs.some(x=>x.key===curGame))curGame='all';
   document.getElementById('gameTabs').innerHTML=tabs.map(g=>`<button class="tab ${curGame===g.key?'active':''}" data-game="${esc(g.key)}"><span class="dot" style="background:${curGame===g.key?'#fff':g.color}"></span>${esc(g.name)}</button>`).join('');
   document.querySelectorAll('#gameTabs .tab').forEach(b=>b.onclick=()=>{curGame=b.dataset.game;render()});
 
@@ -324,6 +445,7 @@ function render(){
     {key:'ending',title:'即将下线',cls:'danger',desc:'最紧急 · 建议优先完成'},
     {key:'ongoing',title:'进行中',cls:'success',desc:'还有充足时间'},
     {key:'upcoming',title:'即将上线',cls:'warn',desc:'7 天内开启'},
+    {key:'later',title:'后续上线',cls:'muted',desc:'7 天后开启 · 可提前加日历'},
     {key:'ended',title:'已结束',cls:'muted',desc:'历史记录'},
     {key:'done',title:'已完成',cls:'muted',desc:'已标记完成 · 不再提醒，已置后'},
     {key:'mute',title:'不想关注',cls:'muted',desc:'已忽略 · 不再提醒，已置后'},
@@ -439,7 +561,7 @@ function downloadICS(items,lead,filename){
 function notifyCheck(){
   if(!('Notification' in window)||Notification.permission!=='granted')return;
   const t=baseToday();
-  const urgent=allActivities().filter(a=>watch[a.key]&&!done[a.key]&&!mute[a.key]&&['ending','upcoming'].includes(decorate(a,t).status));
+  const urgent=allActivities().filter(a=>isFollowed(a.gameKey)&&watch[a.key]&&!done[a.key]&&!mute[a.key]&&['ending','upcoming'].includes(decorate(a,t).status));
   if(!urgent.length)return;
   const flag='hs_notified_'+t;
   if(localStorage.getItem(flag))return;
@@ -476,6 +598,37 @@ document.getElementById('installNow').onclick=()=>{if(deferredPrompt){deferredPr
 document.getElementById('installClose').onclick=()=>show('installMask',false);
 document.getElementById('installMask').onclick=e=>{if(e.target.id==='installMask')show('installMask',false)};
 
+// ===== 关注游戏选择 =====
+function renderFollowList(){
+  const keys=allGameKeys(), all=allActivities();
+  document.getElementById('followList').innerHTML=keys.map(k=>{
+    const g=gameInfo(k), cnt=all.filter(a=>a.gameKey===k).length;
+    const checked=pickFollow.indexOf(k)>=0;
+    return `<label class="follow-item"><input type="checkbox" data-pick="${esc(k)}" ${checked?'checked':''}><span class="gdot" style="background:${g.color}"></span><span class="gname">${esc(g.name)}</span><span class="gcnt">${cnt} 条活动</span></label>`;
+  }).join('');
+  document.querySelectorAll('#followList [data-pick]').forEach(cb=>cb.onchange=()=>{
+    const k=cb.dataset.pick;
+    if(cb.checked){if(pickFollow.indexOf(k)<0)pickFollow.push(k)}
+    else{pickFollow=pickFollow.filter(x=>x!==k)}
+  });
+}
+document.getElementById('followBtn').onclick=()=>{
+  pickFollow=followedKeys().slice();
+  renderFollowList();
+  show('followMask',true);
+};
+document.getElementById('followAll').onclick=()=>{pickFollow=allGameKeys().slice();renderFollowList()};
+document.getElementById('followNone').onclick=()=>{pickFollow=[];renderFollowList()};
+document.getElementById('followCancel').onclick=()=>show('followMask',false);
+document.getElementById('followSave').onclick=()=>{
+  follow=pickFollow.slice();
+  write(LS.follow,follow);
+  show('followMask',false);
+  toast(follow.length?'已关注 '+follow.length+' 款游戏，仅展示与提醒这些游戏':'未选择游戏，点「关注游戏」可重新勾选');
+  render();
+};
+document.getElementById('followMask').onclick=e=>{if(e.target.id==='followMask')show('followMask',false)};
+
 // ===== 事件绑定 =====
 document.getElementById('search').oninput=e=>{keyword=e.target.value.trim().toLowerCase();render()};
 document.getElementById('notifyBtn').onclick=async()=>{
@@ -485,7 +638,7 @@ document.getElementById('notifyBtn').onclick=async()=>{
   if(p==='granted')notifyCheck();
 };
 document.getElementById('exportBtn').onclick=()=>{
-  const items=Object.keys(watch).filter(k=>!done[k]&&!mute[k]).map(k=>allActivities().find(a=>a.key===k)).filter(Boolean);
+  const items=Object.keys(watch).filter(k=>!done[k]&&!mute[k]).map(k=>allActivities().find(a=>a.key===k)).filter(a=>a&&isFollowed(a.gameKey));
   if(!items.length){toast('还没有关注的活动，先点「关注提醒」吧');return}
   downloadICS(items,Number(read(LS.lead,24)),'AQI百宝箱之活动哨-我的提醒.ics');
 };
@@ -498,7 +651,9 @@ document.getElementById('addSave').onclick=()=>{
   if(!title||!start||!end){toast('请填写活动名称与起止日期');return}
   if(end<start){toast('结束日期不能早于开始日期');return}
   custom.push({key:'cu-'+Date.now(),gameKey:game,gameName:game,title,start,end,category:document.getElementById('fCat').value,reward:document.getElementById('fReward').value.trim(),custom:true,source:'玩家自定义'});
-  write(LS.custom,custom);show('addMask',false);toast('自定义活动已添加');
+  write(LS.custom,custom);
+  if(follow!==null&&follow.indexOf(game)<0){follow.push(game);write(LS.follow,follow)}
+  show('addMask',false);toast('自定义活动已添加');
   ['fGame','fTitle','fReward'].forEach(id=>document.getElementById(id).value='');render();
 };
 document.getElementById('leadCancel').onclick=()=>show('leadMask',false);
@@ -510,8 +665,8 @@ document.getElementById('leadOk').onclick=()=>{
 document.getElementById('addMask').onclick=e=>{if(e.target.id==='addMask')show('addMask',false)};
 document.getElementById('leadMask').onclick=e=>{if(e.target.id==='leadMask')show('leadMask',false)};
 document.getElementById('demoBtn').onclick=()=>{
-  demoDate=demoDate?null:'2026-12-25';
-  document.getElementById('demoBtn').textContent=demoDate?'↩ 切回真实今天':'🔍 按基准日 12-25 预览数据';
+  demoDate=demoDate?null:'2026-12-26';
+  document.getElementById('demoBtn').textContent=demoDate?'↩ 切回真实今天':'🔍 按基准日 12-26 预览数据';
   render();
 };
 
