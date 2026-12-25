@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AQI百宝箱之活动哨 · 项目概要</title>
+<style>
+  :root{
+    --ink:#1e2430; --sub:#5c6678; --muted:#8b95a7;
+    --line:#e6ebf2; --bg:#f5f7fb; --card:#ffffff;
+    --brand:#3b5bdb; --brand-soft:#eef2ff;
+    --orange:#f76707; --orange-soft:#fff4e6;
+    --green:#0ca678; --green-soft:#e6fcf5;
+    --red:#e03131; --red-soft:#fff5f5;
+    --shadow:0 6px 24px rgba(30,36,48,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px 80px}
+
+  /* Cover */
+  .cover{background:linear-gradient(135deg,#2b3a8c 0%,#3b5bdb 55%,#5c7cfa 100%);
+    color:#fff;padding:56px 48px 48px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+  .cover::after{content:"";position:absolute;right:-80px;top:-80px;width:320px;height:320px;
+    background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}
+  .cover .tag{display:inline-block;font-size:12px;letter-spacing:2px;
+    background:rgba(255,255,255,.16);padding:6px 14px;border-radius:99px;margin-bottom:20px}
+  .cover h1{font-size:38px;line-height:1.25;font-weight:800;letter-spacing:.5px}
+  .cover .lead{margin-top:16px;font-size:17px;opacity:.92;max-width:640px}
+  .cover .meta{margin-top:28px;display:flex;gap:28px;flex-wrap:wrap;font-size:13px;opacity:.85}
+  .cover .meta b{display:block;font-size:15px;opacity:1;font-weight:600}
+
+  /* Sections */
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .sec-num{width:30px;height:30px;border-radius:9px;background:var(--brand-soft);color:var(--brand);
+    font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .sec-head h2{font-size:21px;font-weight:750;letter-spacing:.3px}
+  .sec-head .en{font-size:12px;color:var(--muted);letter-spacing:1px;margin-left:auto;text-transform:uppercase}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 26px;box-shadow:var(--shadow)}
+  .grid{display:grid;gap:16px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:720px){.g3,.g2{grid-template-columns:1fr}.cover{padding:40px 24px}.cover h1{font-size:28px}}
+
+  .pain .ico{font-size:24px;margin-bottom:10px}
+  .pain h3{font-size:16px;font-weight:700;margin-bottom:6px}
+  .pain p{font-size:13.5px;color:var(--sub)}
+
+  .feature{display:flex;gap:14px;align-items:flex-start}
+  .feature .badge{width:38px;height:38px;border-radius:11px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:18px}
+  .feature h3{font-size:15.5px;font-weight:700}
+  .feature p{font-size:13px;color:var(--sub);margin-top:3px}
+
+  /* table */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;
+    border-radius:14px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line)}
+  th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f8faff;color:var(--sub);font-weight:700;font-size:12.5px;letter-spacing:.3px}
+  tr:last-child td{border-bottom:none}
+  .pill{display:inline-block;font-size:11.5px;padding:3px 9px;border-radius:99px;font-weight:600;white-space:nowrap}
+  .p-rec{background:var(--green-soft);color:var(--green)}
+  .p-ok{background:var(--brand-soft);color:var(--brand)}
+  .p-cond{background:var(--orange-soft);color:var(--orange)}
+
+  /* timeline demo */
+  .board{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:720px){.board{grid-template-columns:1fr}}
+  .col{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+  .col h4{font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px;margin-bottom:12px;
+    padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .dot{width:8px;height:8px;border-radius:50%}
+  .ev{border-radius:10px;padding:10px 12px;margin-bottom:9px;font-size:12.5px;border:1px solid var(--line)}
+  .ev:last-child{margin-bottom:0}
+  .ev b{display:block;font-size:13px;font-weight:650;margin-bottom:3px}
+  .ev .t{color:var(--sub);font-size:11.5px}
+  .ev .cd{font-size:11px;font-weight:700;margin-top:5px;display:inline-block;padding:2px 7px;border-radius:6px}
+  .cd-hot{background:var(--red-soft);color:var(--red)}
+  .cd-live{background:var(--green-soft);color:var(--green)}
+  .cd-soon{background:var(--orange-soft);color:var(--orange)}
+  .note{font-size:12px;color:var(--muted);margin-top:12px;font-style:italic}
+
+  /* roadmap */
+  .road{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:720px){.road{grid-template-columns:1fr}}
+  .step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);position:relative}
+  .step .ph{font-size:11px;font-weight:700;color:var(--brand);letter-spacing:1px}
+  .step h4{font-size:15.5px;margin:6px 0 8px}
+  .step p{font-size:13px;color:var(--sub)}
+  .step ul{margin:10px 0 0 16px;font-size:12.5px;color:var(--sub)}
+  .step li{margin-bottom:4px}
+
+  .ask{background:linear-gradient(180deg,#fff,#fbfcff)}
+  .ask ul{list-style:none}
+  .ask li{padding:10px 0;border-bottom:1px dashed var(--line);font-size:13.5px;display:flex;gap:10px}
+  .ask li:last-child{border-bottom:none}
+  .ask li .k{color:var(--brand);font-weight:700;flex-shrink:0}
+
+  .callout{background:var(--orange-soft);border:1px solid #ffd8a8;border-radius:14px;
+    padding:16px 20px;font-size:13px;color:#8a4b08;margin-top:16px}
+  .callout b{color:#a83a00}
+
+  footer{margin-top:48px;text-align:center;color:var(--muted);font-size:12px;line-height:1.9}
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <span class="tag">PRODUCT BRIEF · 项目概要</span>
+  <h1>AQI百宝箱之活动哨</h1>
+  <p class="lead">面向上班族玩家的整合式游戏活动提醒小程序 —— 自主绑定游戏、集中查看活动时间线，在游戏活动「刚上线」和「快下线」两个关键节点主动提醒，不再错过限定奖励。</p>
+  <div class="meta">
+    <div><b>小程序</b>微信原生小程序</div>
+    <div><b>核心场景</b>活动上线 / 临期预警</div>
+    <div><b>首批游戏</b>洛克王国（可扩展）</div>
+    <div><b>文档版本</b>V1.0 · 2026-12-25</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>背景与痛点</h2><span class="en">Why</span></div>
+    <div class="grid g3 pain">
+      <div class="card"><div class="ico">⏰</div><h3>没时间盯公告</h3><p>上班族白天忙工作，游戏活动散落在官网、公众号、B站、论坛，很难逐个刷。</p></div>
+      <div class="card"><div class="ico">⌛</div><h3>总在下线前才发现</h3><p>限时活动、限定精灵/道具往往悄无声息结束，等想起时已经来不及做。</p></div>
+      <div class="card"><div class="ico">🧩</div><h3>多游戏信息割裂</h3><p>同时玩几款游戏，每个活动时间表各一套，缺少一个统一查看与提醒的入口。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>产品定位与价值</h2><span class="en">What</span></div>
+    <div class="card" style="font-size:14.5px">
+      <p>一个<strong>「玩家自选游戏 + 活动时间线 + 多渠道提醒」</strong>的轻量工具小程序。玩家只需绑定自己玩的游戏并选好提醒方式，即可把分散的活动信息收拢到一处，并在活动<strong>上线</strong>与<strong>临近结束</strong>时收到主动提醒，用最少的时间成本守住限定奖励。</p>
+      <div class="grid g3" style="margin-top:20px">
+        <div class="feature"><div class="badge" style="background:var(--brand-soft)">🎮</div><div><h3>自主绑定</h3><p>玩家自由添加/移除游戏，只关注自己玩的，不打扰。</p></div></div>
+        <div class="feature"><div class="badge" style="background:var(--green-soft)">📅</div><div><h3>时间线总览</h3><p>进行中 / 即将开始 / 即将下线，倒计时一目了然。</p></div></div>
+        <div class="feature"><div class="badge" style="background:var(--orange-soft)">🔔</div><div><h3>关键节点提醒</h3><p>上线提醒 + 下线前预警，按玩家偏好选渠道。</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>核心功能设计</h2><span class="en">Features</span></div>
+    <div class="grid g2">
+      <div class="card feature"><div class="badge" style="background:var(--brand-soft)">1</div><div><h3>游戏绑定管理</h3><p>内置热门游戏库（首期洛克王国），支持玩家一键绑定、解绑，也可自定义添加游戏与活动入口，数据云端保存、跨设备同步。</p></div></div>
+      <div class="card feature"><div class="badge" style="background:var(--brand-soft)">2</div><div><h3>活动时间线看板</h3><p>按「进行中 / 即将上线 / 即将下线」分组展示活动名称、起止时间、剩余天数，支持按游戏筛选，重点活动高亮。</p></div></div>
+      <div class="card feature"><div class="badge" style="background:var(--brand-soft)">3</div><div><h3>个性化提醒设置</h3><p>玩家为每个游戏/活动自定义提醒渠道、提前量（如下线前 1 天 / 6 小时），并可一键批量设置常用规则。</p></div></div>
+      <div class="card feature"><div class="badge" style="background:var(--brand-soft)">4</div><div><h3>自定义活动补充</h3><p>官方数据之外，玩家可自行录入活动、设定起止时间与备注，灵活覆盖临时活动或个人备忘。</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>三种提醒方式对比</h2><span class="en">Channels</span></div>
+    <table>
+      <thead><tr><th style="width:150px">提醒方式</th><th>体验与说明</th><th style="width:110px">落地建议</th><th style="width:190px">前提条件</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>微信订阅消息</b></td>
+          <td>小程序内一键授权，活动上线/临期由微信服务通知直接推送，触达最直接。</td>
+          <td><span class="pill p-rec">推荐主渠道</span></td>
+          <td>需绑定真实小程序 AppID、配置消息模板与后端定时推送；用户需按活动授权订阅。</td>
+        </tr>
+        <tr>
+          <td><b>手机日历 / 闹钟</b></td>
+          <td>一键将活动开始、结束时间写入系统日历，到点由手机闹钟响铃，最稳定、不依赖后台。</td>
+          <td><span class="pill p-rec">推荐兜底</span></td>
+          <td>小程序无法直接改系统闹钟，采用「导出日历事件 / 引导加入日历」实现，零资质门槛。</td>
+        </tr>
+        <tr>
+          <td><b>短信提醒</b></td>
+          <td>重要活动短信直达，适合高价值节点，不依赖微信。</td>
+          <td><span class="pill p-cond">可选增值</span></td>
+          <td>需接入短信服务商、申请签名与模板并按条计费；个人主体开通难度较高，建议企业主体启用。</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout"><b>说明：</b>三种方式可组合配置并分优先级，例如「微信订阅消息为主 + 日历闹钟兜底」，短信作为重要节点的可选项。真实推送能力需在小程序绑定与后端服务就绪后开通。</div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>活动时间线示例（洛克王国）</h2><span class="en">Demo</span></div>
+    <div class="board">
+      <div class="col">
+        <h4><span class="dot" style="background:var(--green)"></span>进行中</h4>
+        <div class="ev"><b>领地试炼</b><div class="t">12/11 – 12/31</div><span class="cd cd-live">进行中 · 剩 6 天</span></div>
+        <div class="ev"><b>周末特别篇</b><div class="t">12/25 – 12/27</div><span class="cd cd-live">进行中 · 剩 2 天</span></div>
+        <div class="ev"><b>皮卡摄影委托</b><div class="t">12/18 – 12/30</div><span class="cd cd-live">进行中 · 剩 5 天</span></div>
+      </div>
+      <div class="col">
+        <h4><span class="dot" style="background:var(--red)"></span>即将下线（重点预警）</h4>
+        <div class="ev"><b>寻找，圣龙的宝藏！</b><div class="t">12/11 – 12/25</div><span class="cd cd-hot">今日到期 · 立即提醒</span></div>
+        <div class="ev"><b>星光对决</b><div class="t">12/21 – 12/27</div><span class="cd cd-hot">剩 2 天 · 下线预警</span></div>
+        <div class="ev"><b>快洛相约，结伴出发</b><div class="t">12/18 – 12/27</div><span class="cd cd-hot">剩 2 天 · 下线预警</span></div>
+      </div>
+      <div class="col">
+        <h4><span class="dot" style="background:var(--orange)"></span>即将上线</h4>
+        <div class="ev"><b>洛天依 × 洛克王国联动</b><div class="t">12/31 – 01/28</div><span class="cd cd-soon">6 天后上线 · 提前预约</span></div>
+        <div class="ev"><b>S6 赛季「共绘祈愿」</b><div class="t">12/31 开启</div><span class="cd cd-soon">6 天后 · 上线提醒</span></div>
+        <div class="ev"><b>星光对决（新一期）</b><div class="t">12/28 – 01/03</div><span class="cd cd-soon">3 天后上线</span></div>
+      </div>
+    </div>
+    <p class="note">* 以上为 2026-12-25 依据官方更新公告及公开活动日历整理的真实数据示例，实际以游戏内公告为准。</p>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>数据来源与更新机制</h2><span class="en">Data</span></div>
+    <div class="card" style="font-size:13.5px;color:var(--sub)">
+      <p>经实测，各游戏<strong>没有官方开放的活动时间 API</strong>，活动时间分散于官网公告、公众号、B站及第三方活动日历，且会随版本临时调整。因此采用务实、可落地的组合方案：</p>
+      <div class="grid g3" style="margin-top:18px">
+        <div class="feature"><div class="badge" style="background:var(--brand-soft)">A</div><div><h3>内置真实数据</h3><p>按官方公告整理首批游戏当前活动，开箱即用，标注来源与更新时间。</p></div></div>
+        <div class="feature"><div class="badge" style="background:var(--green-soft)">B</div><div><h3>玩家可编辑</h3><p>支持玩家自行新增、修改活动与时间，覆盖官方数据遗漏或临时变动。</p></div></div>
+        <div class="feature"><div class="badge" style="background:var(--orange-soft)">C</div><div><h3>定期更新 / 预留同步</h3><p>由运营定期核对公告批量更新，并预留自动抓取接口，后续逐步接入更多数据源。</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">07</span><h2>实施路线</h2><span class="en">Roadmap</span></div>
+    <div class="road">
+      <div class="step"><div class="ph">PHASE 1 · MVP</div><h4>可用版本</h4><p>完成游戏绑定、活动时间线、自定义活动与三种提醒入口，内置洛克王国真实数据。</p><ul><li>小程序前端 + 云端数据</li><li>日历导出 / 订阅消息对接</li><li>示例游戏数据上线</li></ul></div>
+      <div class="step"><div class="ph">PHASE 2 · 扩充</div><h4>多游戏与自动化</h4><p>扩展更多热门游戏活动库，建立公告定期同步与审核流程。</p><ul><li>增加游戏覆盖</li><li>数据更新后台</li><li>提醒规则精细化</li></ul></div>
+      <div class="step"><div class="ph">PHASE 3 · 增值</div><h4>规模化运营</h4><p>按需求开通短信、活动订阅推荐、社区共享活动等能力。</p><ul><li>短信通道（需资质）</li><li>个性化推荐</li><li>数据看板与运营</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">08</span><h2>需甲方确认事项</h2><span class="en">Next</span></div>
+    <div class="card ask">
+      <ul>
+        <li><span class="k">① 主体与账号</span><span>是否提供已认证的小程序 AppID（微信订阅消息与正式发布必需）。</span></li>
+        <li><span class="k">② 首批游戏清单</span><span>除洛克王国外，优先覆盖哪些游戏及其官方信息来源。</span></li>
+        <li><span class="k">③ 提醒渠道优先级</span><span>是否启用短信提醒（涉及服务商资质与预算），及订阅消息模板类目。</span></li>
+        <li><span class="k">④ 数据维护责任</span><span>活动时间线的日常核对与更新由哪方负责，是否投入自动同步能力。</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    AQI百宝箱之活动哨 · 项目概要 V1.0<br>
+    活动时间数据来源于各游戏官方公告及公开活动日历，具体以游戏内实际显示为准。
+  </footer>
+
+</div>
+</body>
+</html>
