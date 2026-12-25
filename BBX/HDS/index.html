@@ -184,6 +184,7 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
       <input class="search" id="search" type="search" placeholder="搜索活动名称、奖励…">
       <button class="mini-btn" id="notifyBtn">🔔 开启通知</button>
       <button class="mini-btn" id="exportBtn">📅 导出全部日历</button>
+      <button class="mini-btn" id="calTutBtn">📖 日历教程</button>
       <button class="mini-btn" id="addBtn">＋ 自定义活动</button>
     </div>
   </div>
@@ -194,7 +195,7 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
     <b>关于AQI百宝箱之活动哨</b> · 面向上班族的多游戏活动时间线提醒工具。已内置洛克王国：世界、洛克王国（页游）、饥困荒野、云顶之弈、金铲铲之战、QQ农场、QQ飞车手游、王者荣耀、第五人格共 <b>9 款游戏</b> 的近期活动，依据官方公告与公开活动日历整理，<b>基准日 2026-12-26</b>，仅供速览，具体时间请以游戏内公告为准。<br>
     <b>关注游戏</b>：点「🎮 关注游戏」勾选你玩的游戏，首页时间线、统计、浏览器通知、导出日历都<b>只针对已关注的游戏</b>生效，不关心的游戏不展示也不推送；首次打开默认关注全部游戏，随时可调整。<br>
     <b>添加到桌面</b>：点右上角「＋ 添加到桌面」，会自动识别你当前浏览器并给出对应步骤。多数手机自带浏览器（华为/小米/OPPO/vivo/QQ/UC/百度等）没有「安装」按钮，请点<b>底部「≡」或右上角「⋮」菜单 →「添加到主屏幕 / 添加到桌面」</b>；Chrome / Edge 可一键安装，iPhone 用 Safari「分享 → 添加到主屏幕」，Firefox 用「创建快捷方式」；若是在微信里打开，先点「··· → 在浏览器打开」再添加。添加后可像 App 一样全屏打开，支持离线查看。<br>
-    <b>提醒方式</b>：点「加入日历」会下载 .ics 日历文件，导入手机/电脑日历后由系统闹钟准时提醒；「关注活动」配合浏览器通知，在打开页面时对已关注游戏的临期活动给出提醒。<br>
+    <b>提醒方式</b>：点「加入日历」会下载 .ics 日历文件（已内置提前闹钟），导入手机/电脑日历后由系统准点提醒；点工具栏「📖 日历教程」可随时查看各设备的导入步骤；「关注活动」配合浏览器通知，在打开页面时对已关注游戏的临期活动给出提醒。<br>
     <b>标记完成 / 不想关注</b>：做过的活动点「✓ 标记完成」，不感兴趣的点「🚫 不想关注」，两者效果相同——不再提醒、自动移到列表末尾对应分组并灰色渐隐；需要时点「↩ 恢复提醒 / ↩ 恢复关注」即可放回时间线。记录仅保存在本机浏览器。
     <div style="margin-top:8px"><button class="act-btn" id="demoBtn">🔍 按基准日 12-26 预览数据</button></div>
   </div>
@@ -247,6 +248,16 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
     <p class="sub" id="leadTitle"></p>
     <div class="field"><label>提前多久提醒</label><select id="leadSelect"><option value="6">提前 6 小时</option><option value="24" selected>提前 1 天</option><option value="48">提前 2 天</option><option value="72">提前 3 天</option></select></div>
     <div class="modal-foot"><button class="btn-ghost" id="leadCancel">取消</button><button class="btn-primary" id="leadOk">下载日历文件 (.ics)</button></div>
+  </div>
+</div>
+
+<!-- 日历导入教程弹窗 -->
+<div class="mask" id="calMask">
+  <div class="modal">
+    <h2>📅 日历文件怎么变成提醒？</h2>
+    <p class="sub">下载的 .ics 文件已内置提醒闹钟（提前量你刚选的），把它导入手机或电脑自带的「日历」App，到点就会由系统弹通知/响铃提醒。按你的设备照着做：</p>
+    <div id="calGuide"></div>
+    <div class="modal-foot"><button class="btn-primary" id="calClose" style="flex:1">我知道了</button></div>
   </div>
 </div>
 
@@ -554,7 +565,34 @@ function downloadICS(items,lead,filename){
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
-  toast('已下载日历文件，打开导入手机/电脑日历即可');
+  toast('已下载日历文件，看弹窗教程导入手机/电脑日历');
+  setTimeout(()=>openCalGuide(),350);
+}
+// ===== 日历导入教程 =====
+function calGuide(){
+  const ua=navigator.userAgent||'';
+  const iOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const android=/Android/i.test(ua);
+  if(iOS)return {name:'iPhone / iPad（Safari）',steps:[
+    '点开刚下载的 .ics 文件（Safari 地址栏下载图标 → 文件名；或「文件」App → 下载）',
+    '右上角弹出「添加全部」→ 点它，活动就导进系统「日历」',
+    '到提醒时间系统会弹通知，记得在「设置 → 日历 → 通知」开启通知权限'
+  ]};
+  if(android)return {name:'安卓手机',steps:[
+    '在浏览器「下载内容」或「文件管理 → Download」里找到刚下载的 .ics 文件',
+    '点开它 → 选择「日历 / 华为日历 / 小米日历 / Google 日历」打开',
+    '确认导入后，到点由手机日历弹通知；请允许日历通知权限、关闭省电限制'
+  ]};
+  return {name:'电脑（Windows / Mac）',steps:[
+    'Windows：双击下载的 .ics 文件 → 用「日历」应用 / Outlook 打开并导入',
+    'Mac：双击 .ics → 用「日历」打开 → 点「添加」',
+    '导入后到点由系统日历弹提醒；可同时在网页点「🔔 开启通知」做补充'
+  ]};
+}
+function openCalGuide(){
+  const g=calGuide(),ol=g.steps.map(s=>'<li>'+s+'</li>').join('');
+  document.getElementById('calGuide').innerHTML='<div class="steps"><h4>当前设备：'+g.name+'</h4><ol>'+ol+'</ol></div>';
+  show('calMask',true);
 }
 
 // ===== 通知 =====
@@ -601,6 +639,9 @@ document.getElementById('installBtn').onclick=()=>{
 document.getElementById('installNow').onclick=()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null;show('installMask',false)})}};
 document.getElementById('installClose').onclick=()=>show('installMask',false);
 document.getElementById('installMask').onclick=e=>{if(e.target.id==='installMask')show('installMask',false)};
+document.getElementById('calTutBtn').onclick=()=>openCalGuide();
+document.getElementById('calClose').onclick=()=>show('calMask',false);
+document.getElementById('calMask').onclick=e=>{if(e.target.id==='calMask')show('calMask',false)};
 
 // ===== 关注游戏选择 =====
 function renderFollowList(){
