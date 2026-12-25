@@ -29,7 +29,7 @@ header{background:linear-gradient(135deg,#4263eb 0%,#5f3dc4 100%);color:#fff;pad
 header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08)}
 .hd{max-width:1080px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:12px;position:relative;z-index:1}
 .logo{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
-.logo svg{width:30px;height:30px}
+.logo img{width:40px;height:40px;border-radius:10px;display:block}
 .brand{flex:1;min-width:0}
 .series{display:inline-block;font-size:10px;font-weight:700;letter-spacing:1px;opacity:.9;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);border-radius:5px;padding:1px 6px;margin-bottom:2px}
 .brand h1{font-size:20px;font-weight:800;letter-spacing:.5px;line-height:1.2}
@@ -77,6 +77,16 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
 .card.ending{border-left-color:var(--danger)}
 .card.upcoming{border-left-color:var(--success)}
 .card.ended{border-left-color:#cbd5e1;opacity:.72}
+.card.done{border-left-color:#cbd5e1;background:linear-gradient(180deg,#fafbfc 0%,#eef1f5 100%);opacity:.56;filter:grayscale(.75);transition:opacity .2s,filter .2s}
+.card.done:hover{opacity:.9;filter:grayscale(.25)}
+.card.done h3{text-decoration:line-through;color:#7b8494}
+.card.done .status-tag{background:#eef0f5;color:#9aa3b2}
+.act-btn.done-btn{border-color:#d3d9e6;color:#6b7280}
+.act-btn.done-btn:hover{border-color:var(--success);color:var(--success)}
+.act-btn.done-btn.on{background:var(--success-bg);border-color:var(--success);color:var(--success)}
+.act-btn.mute-btn{border-color:#d3d9e6;color:#6b7280}
+.act-btn.mute-btn:hover{border-color:var(--muted);color:var(--ink)}
+.act-btn.mute-btn.on{background:#eef0f5;border-color:#adb5bd;color:#6b7280}
 .card-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:6px}
 .game-tag{font-size:11px;font-weight:700;color:#fff;padding:2px 8px;border-radius:6px}
 .cat-tag{font-size:11px;background:#f1f3f9;color:#5c6478;padding:2px 8px;border-radius:6px}
@@ -138,16 +148,7 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
 <body>
 <header>
   <div class="hd">
-    <div class="logo" aria-hidden="true">
-      <svg viewBox="0 0 64 64" fill="none">
-        <path d="M20 42c0-2 2-4 2-4V27a10 10 0 0 1 20 0v11s2 2 2 4H20z" fill="#fff"/>
-        <circle cx="32" cy="47" r="3.5" fill="#fff"/>
-        <path d="M32 13a3 3 0 0 1 3 3v1a3 3 0 0 1-6 0v-1a3 3 0 0 1 3-3z" fill="#fff"/>
-        <path d="M46 16a9 9 0 1 1 0 18 9 9 0 0 1 0-18z" fill="#ff6b6b" stroke="#fff" stroke-width="2"/>
-        <path d="M46 21v5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
-        <circle cx="46" cy="29.5" r="1.4" fill="#fff"/>
-      </svg>
-    </div>
+    <div class="logo" aria-hidden="true"><img src="./icon-192.png" alt=""></div>
     <div class="brand"><div class="series">AQI百宝箱</div><h1>活动哨</h1><p>游戏活动提醒 · 不错过每一次下线</p></div>
     <button class="install-btn" id="installBtn">＋ 添加到桌面</button>
   </div>
@@ -180,8 +181,9 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
 
   <div class="info">
     <b>关于AQI百宝箱之活动哨</b> · 面向上班族的多游戏活动时间线提醒工具。内置数据依据官方公告与公开活动日历整理，<b>基准日 2026-12-25</b>，仅供速览，具体时间请以游戏内公告为准。<br>
-    <b>添加到桌面</b>：电脑端用 Chrome / Edge 打开本页，点右上角「添加到桌面」或地址栏安装图标；手机端 iPhone 用 Safari「分享 → 添加到主屏幕」，安卓用 Chrome「菜单 → 安装应用 / 添加到主屏幕」。添加后可像 App 一样全屏打开，支持离线查看。<br>
-    <b>提醒方式</b>：点「加入日历」会下载 .ics 日历文件，导入手机/电脑日历后由系统闹钟准时提醒；「关注活动」配合浏览器通知，在打开页面时对临期活动给出提醒。
+    <b>添加到桌面</b>：点右上角「＋ 添加到桌面」，会自动识别你当前浏览器并给出对应步骤。Chrome / Edge / 安卓浏览器可一键安装，iPhone 用 Safari「分享 → 添加到主屏幕」，Firefox 用「创建快捷方式」；若是在微信里打开，先点「··· → 在浏览器打开」再添加。添加后可像 App 一样全屏打开，支持离线查看。<br>
+    <b>提醒方式</b>：点「加入日历」会下载 .ics 日历文件，导入手机/电脑日历后由系统闹钟准时提醒；「关注活动」配合浏览器通知，在打开页面时对临期活动给出提醒。<br>
+    <b>标记完成 / 不想关注</b>：做过的活动点「✓ 标记完成」，不感兴趣的点「🚫 不想关注」，两者效果相同——不再提醒、自动移到列表末尾对应分组并灰色渐隐；需要时点「↩ 恢复提醒 / ↩ 恢复关注」即可放回时间线。记录仅保存在本机浏览器。
     <div style="margin-top:8px"><button class="act-btn" id="demoBtn">🔍 按基准日 12-25 预览数据</button></div>
   </div>
 </div>
@@ -191,10 +193,8 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
   <div class="modal">
     <h2>添加到桌面</h2>
     <p class="sub">像 App 一样一键打开，还能离线查看活动时间线</p>
-    <div class="steps"><h4>💻 电脑（Windows / Mac）</h4><ol><li>用 Chrome 或 Edge 打开本网页</li><li>点地址栏右侧的「安装」图标，或菜单 →「安装此应用 / 创建快捷方式」</li><li>确认后桌面会出现「AQI活动哨」图标</li></ol></div>
-    <div class="steps"><h4>📱 安卓手机</h4><ol><li>用 Chrome 打开本网页</li><li>点右上角「⋮」→「安装应用」或「添加到主屏幕」</li></ol></div>
-    <div class="steps"><h4>🍎 iPhone（Safari）</h4><ol><li>用 Safari 打开本网页</li><li>点底部「分享」→ 选「添加到主屏幕」→「添加」</li></ol></div>
-    <div class="modal-foot"><button class="btn-primary" id="installNow" style="display:none">立即安装</button><button class="btn-ghost" id="installClose" style="flex:1">知道了</button></div>
+    <div id="installGuide"></div>
+    <div class="modal-foot"><button class="btn-primary" id="installNow" style="display:none">立即一键安装</button><button class="btn-ghost" id="installClose" style="flex:1">知道了</button></div>
   </div>
 </div>
 
@@ -267,11 +267,13 @@ const BUILTIN = [
 ];
 
 // ===== 本地状态 =====
-const LS = {watch:'hs_watch_v1', custom:'hs_custom_v1', lead:'hs_lead_v1'};
+const LS = {watch:'hs_watch_v1', custom:'hs_custom_v1', lead:'hs_lead_v1', done:'hs_done_v1', mute:'hs_mute_v1'};
 const read = (k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const write = (k,v)=>localStorage.setItem(k,JSON.stringify(v));
 let watch = read(LS.watch,{});
 let custom = read(LS.custom,[]);
+let done = read(LS.done,{});
+let mute = read(LS.mute,{});
 let curGame = 'all', keyword = '', demoDate = null, leadTarget = null;
 
 const todayStr = ()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -308,7 +310,7 @@ function render(){
   document.getElementById('stEnding').textContent=all.filter(a=>a.status==='ending').length;
   document.getElementById('stOngoing').textContent=all.filter(a=>a.status==='ongoing').length;
   document.getElementById('stUpcoming').textContent=all.filter(a=>a.status==='upcoming').length;
-  document.getElementById('stWatch').textContent=Object.keys(watch).length;
+  document.getElementById('stWatch').textContent=Object.keys(watch).filter(k=>!done[k]&&!mute[k]).length;
   document.getElementById('todayText').textContent=(demoDate?'预览基准日 ':'今天 ')+t;
   document.getElementById('demoTip').textContent=demoDate?'（演示模式）':'数据基准日 2026-12-25';
 
@@ -323,25 +325,37 @@ function render(){
     {key:'ongoing',title:'进行中',cls:'success',desc:'还有充足时间'},
     {key:'upcoming',title:'即将上线',cls:'warn',desc:'7 天内开启'},
     {key:'ended',title:'已结束',cls:'muted',desc:'历史记录'},
+    {key:'done',title:'已完成',cls:'muted',desc:'已标记完成 · 不再提醒，已置后'},
+    {key:'mute',title:'不想关注',cls:'muted',desc:'已忽略 · 不再提醒，已置后'},
   ];
   let html='';
   groups.forEach(g=>{
-    const items=list.filter(a=>a.status===g.key).sort((a,b)=>a.end.localeCompare(b.end));
+    const isArchived=g.key==='done'||g.key==='mute';
+    const items=list.filter(a=>{
+      if(g.key==='done')return !!done[a.key];
+      if(g.key==='mute')return !!mute[a.key];
+      return !done[a.key]&&!mute[a.key]&&a.status===g.key;
+    }).sort((a,b)=>a.end.localeCompare(b.end));
     if(!items.length)return;
     html+=`<div class="section-title">${g.title}<span class="badge ${g.cls}">${items.length}</span><span style="font-size:12px;color:#9aa3b2;font-weight:500">${g.desc}</span><span class="line"></span></div><div class="list">`;
     items.forEach(a=>{
-      const gi=gameInfo(a.gameKey), isW=!!watch[a.key];
-      html+=`<div class="card ${a.status}">
+      const gi=gameInfo(a.gameKey), isW=!!watch[a.key], isDone=!!done[a.key], isMute=!!mute[a.key];
+      const statusText=isDone?'✓ 已完成':isMute?'🚫 不想关注':esc(a.statusLabel);
+      html+=`<div class="card ${isArchived?'done':a.status}">
         <div class="card-top">
           <span class="game-tag" style="background:${gi.color}">${esc(gi.name)}</span>
           <span class="cat-tag">${esc(a.category)}</span>
-          <span class="status-tag ${a.status}">${esc(a.statusLabel)}</span>
+          <span class="status-tag ended">${statusText}</span>
         </div>
         <h3>${esc(a.title)}</h3>
         <div class="meta"><span>📅 <b>${esc(a.dateText)}</b></span>${a.reward?'<span>🎁 '+esc(a.reward)+'</span>':''}</div>
         <div class="card-foot">
-          <button class="act-btn ${isW?'on':''}" data-watch="${esc(a.key)}">${isW?'★ 已关注':'☆ 关注提醒'}</button>
-          <button class="act-btn calendar" data-cal="${esc(a.key)}">📅 加入日历</button>
+          ${isDone?`<button class="act-btn done-btn on" data-done="${esc(a.key)}">↩ 恢复提醒</button>`:
+            isMute?`<button class="act-btn mute-btn on" data-mute="${esc(a.key)}">↩ 恢复关注</button>`:
+            `<button class="act-btn done-btn" data-done="${esc(a.key)}">✓ 标记完成</button>
+             <button class="act-btn mute-btn" data-mute="${esc(a.key)}">🚫 不想关注</button>
+             <button class="act-btn ${isW?'on':''}" data-watch="${esc(a.key)}">${isW?'★ 已关注':'☆ 关注提醒'}</button>
+             <button class="act-btn calendar" data-cal="${esc(a.key)}">📅 加入日历</button>`}
           ${a.custom?'<button class="act-btn del" data-del="'+esc(a.key)+'">删除</button>':''}
           <span class="source">来源：${esc(a.source)}</span>
         </div>
@@ -352,6 +366,18 @@ function render(){
   const box=document.getElementById('content');
   box.innerHTML=html || '<div class="empty"><div class="big">🔍</div>没有符合条件的活动，换个关键词或游戏试试</div>';
 
+  box.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.done;
+    if(done[k]){delete done[k];toast('已恢复提醒，活动回到时间线')}
+    else{done[k]=true;delete mute[k];toast('已标记完成，不再提醒并移至末尾')}
+    write(LS.done,done);write(LS.mute,mute);render();
+  });
+  box.querySelectorAll('[data-mute]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.mute;
+    if(mute[k]){delete mute[k];toast('已恢复关注，活动回到时间线')}
+    else{mute[k]=true;delete done[k];toast('已设为不想关注，不再提醒并移至末尾')}
+    write(LS.mute,mute);write(LS.done,done);render();
+  });
   box.querySelectorAll('[data-watch]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.watch;
     if(watch[k]){delete watch[k];toast('已取消关注')}
@@ -368,8 +394,8 @@ function render(){
   box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.del;
     if(!confirm('确定删除这条自定义活动？'))return;
-    custom=custom.filter(c=>c.key!==k);delete watch[k];
-    write(LS.custom,custom);write(LS.watch,watch);toast('已删除');render();
+    custom=custom.filter(c=>c.key!==k);delete watch[k];delete done[k];delete mute[k];
+    write(LS.custom,custom);write(LS.watch,watch);write(LS.done,done);write(LS.mute,mute);toast('已删除');render();
   });
 }
 function show(id,on){document.getElementById(id).classList.toggle('show',on)}
@@ -413,7 +439,7 @@ function downloadICS(items,lead,filename){
 function notifyCheck(){
   if(!('Notification' in window)||Notification.permission!=='granted')return;
   const t=baseToday();
-  const urgent=allActivities().filter(a=>watch[a.key]&&['ending','upcoming'].includes(decorate(a,t).status));
+  const urgent=allActivities().filter(a=>watch[a.key]&&!done[a.key]&&!mute[a.key]&&['ending','upcoming'].includes(decorate(a,t).status));
   if(!urgent.length)return;
   const flag='hs_notified_'+t;
   if(localStorage.getItem(flag))return;
@@ -421,10 +447,28 @@ function notifyCheck(){
   new Notification('AQI百宝箱之活动哨 · 有活动需要留意',{body:urgent.slice(0,3).map(a=>a.title+'（'+decorate(a,t).statusLabel+'）').join('；'),icon:'./icon-192.png'});
 }
 
-// ===== PWA 安装 =====
+// ===== PWA 安装（自动识别浏览器，给出对应添加到桌面步骤）=====
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installNow').style.display='block'});
+function browserGuide(){
+  const ua=navigator.userAgent||'';
+  const iOS=/iPad|iPhone|iPod/.test(ua);
+  const wechat=/MicroMessenger/i.test(ua);
+  const edge=/Edg\//i.test(ua);
+  const firefox=/Firefox\//i.test(ua);
+  const chrome=/Chrome\/|CriOS\//i.test(ua);
+  const inApp=/QQ\/|QQBrowser|UCBrowser|Weibo|Alipay/i.test(ua);
+  if(wechat)return {name:'微信内置浏览器',steps:['点右上角「···」→「在浏览器打开」','跳转到系统浏览器后，再按提示添加到桌面（微信内无法直接添加）']};
+  if(inApp)return {name:'App 内置浏览器',steps:['点右上角「···」→「在浏览器打开」','跳转到系统浏览器后即可添加到桌面']};
+  if(iOS)return {name:'iPhone / iPad（Safari）',steps:['用 Safari 打开本网页','点底部「分享」→ 选「添加到主屏幕」→「添加」','桌面会出现「AQI活动哨」图标']};
+  if(edge)return {name:'Microsoft Edge',steps:['点地址栏右侧的「安装」图标，或右上角「···」→「应用」→「将此站点安装为应用」','确认后桌面会出现「AQI活动哨」图标']};
+  if(firefox)return {name:'Firefox',steps:['菜单 →「更多工具」→「创建快捷方式」即可放桌面','（Firefox 暂不支持一键安装为独立应用，但快捷方式同样能一键打开）']};
+  if(chrome)return {name:'Chrome / 安卓浏览器',steps:['点地址栏右侧「安装」图标，或右上角「⋮」→「安装应用 / 添加到主屏幕」','确认后桌面会出现「AQI活动哨」图标']};
+  return {name:'通用方法',steps:['点浏览器菜单 →「添加到主屏幕 / 创建快捷方式 / 安装应用」','确认后桌面会出现「AQI活动哨」图标']};
+}
 document.getElementById('installBtn').onclick=()=>{
+  const g=browserGuide(),ol=g.steps.map(s=>'<li>'+s+'</li>').join('');
+  document.getElementById('installGuide').innerHTML='<div class="steps"><h4>当前浏览器：'+g.name+'</h4><ol>'+ol+'</ol></div>';
   if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null});return}
   show('installMask',true);
 };
@@ -441,7 +485,7 @@ document.getElementById('notifyBtn').onclick=async()=>{
   if(p==='granted')notifyCheck();
 };
 document.getElementById('exportBtn').onclick=()=>{
-  const items=Object.keys(watch).map(k=>allActivities().find(a=>a.key===k)).filter(Boolean);
+  const items=Object.keys(watch).filter(k=>!done[k]&&!mute[k]).map(k=>allActivities().find(a=>a.key===k)).filter(Boolean);
   if(!items.length){toast('还没有关注的活动，先点「关注提醒」吧');return}
   downloadICS(items,Number(read(LS.lead,24)),'AQI百宝箱之活动哨-我的提醒.ics');
 };
