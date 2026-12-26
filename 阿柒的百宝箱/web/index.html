@@ -158,6 +158,18 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
 /* Footer / toast */
 .info{margin-top:26px;background:#eef2ff;border:1px solid #dbe4ff;border-radius:14px;padding:14px 16px;font-size:12px;color:#495057;line-height:1.7}
 .info b{color:var(--primary)}
+/* 友情链接 */
+.friends{margin-top:22px;background:var(--card);border:1px solid #e3e9ff;border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.friends-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;font-weight:800}
+.friends-hd .sub{font-size:11px;font-weight:700;color:var(--primary);background:#edf2ff;border-radius:999px;padding:2px 9px}
+.friends-note{font-size:12px;color:var(--muted);line-height:1.65;margin-top:4px}
+.friend{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fafbff;flex-wrap:wrap;margin-top:10px}
+.friend-ico{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#4263eb,#5f3dc4);color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.friend-info{flex:1;min-width:160px}
+.friend-info b{font-size:14.5px}
+.friend-info em{font-style:normal;font-size:10px;font-weight:700;color:#0ca678;background:#e6fcf5;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.friend-info p{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.55}
+.friend-ops{display:flex;gap:6px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#1f2430;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:120;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -208,6 +220,28 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
 
   <div id="content"></div>
 
+  <!-- 友情链接 -->
+  <div class="friends" id="friends">
+    <div class="friends-hd">🔗 友情链接 <span class="sub">洛克王国攻略 · 微信小程序</span></div>
+    <div class="friends-note">以下为微信小程序，网页无法直接唤起微信或转发。请点「复制小程序链接」后，打开微信粘贴到「文件传输助手」或发给自己的聊天里点开（也可在微信内直接搜索小程序名）。</div>
+    <div class="friend">
+      <div class="friend-ico">离</div>
+      <div class="friend-info">
+        <b>离愁轩<em>微信小程序</em></b>
+        <p>洛克王国攻略。微信内搜索「离愁轩」，或复制小程序链接到微信里打开。</p>
+      </div>
+      <div class="friend-ops"><button class="act-btn friend-copy" data-mp="#小程序://离愁轩/n3j9agqu0s2nDhB" data-mpname="离愁轩">📋 复制小程序链接</button></div>
+    </div>
+    <div class="friend">
+      <div class="friend-ico">多</div>
+      <div class="friend-info">
+        <b>跃动多多工具箱<em>微信小程序</em></b>
+        <p>洛克王国攻略与实用工具。微信内搜索「跃动多多工具箱」（小程序内显示名：多多工具），或复制小程序链接到微信里打开。</p>
+      </div>
+      <div class="friend-ops"><button class="act-btn friend-copy" data-mp="#小程序://多多工具/VCVdRXzbEuLxprl" data-mpname="跃动多多工具箱">📋 复制小程序链接</button></div>
+    </div>
+  </div>
+
   <div class="info">
     <b>关于AQI百宝箱之活动哨</b> · 面向上班族的多游戏活动时间线提醒工具。已内置洛克王国：世界、洛克王国（页游）、饥困荒野、云顶之弈、金铲铲之战、QQ农场、QQ飞车手游、王者荣耀、第五人格共 <b>9 款游戏</b> 的近期活动，依据官方公告与公开活动日历整理，<b>基准日 2026-12-26</b>，仅供速览，具体时间请以游戏内公告为准。<br>
     <b>关注游戏</b>：点「🎮 关注游戏」勾选你玩的游戏，首页时间线、统计、浏览器通知、导出日历都<b>只针对已关注的游戏</b>生效，不关心的游戏不展示也不推送；首次打开默认关注全部游戏，随时可调整。<br>
@@ -215,6 +249,7 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
     <b>添加到桌面</b>：点右上角「＋ 添加到桌面」，会自动识别你当前浏览器并给出对应步骤。多数手机自带浏览器（华为/小米/OPPO/vivo/QQ/UC/百度等）没有「安装」按钮，请点<b>底部「≡」或右上角「⋮」菜单 →「添加到主屏幕 / 添加到桌面」</b>；Chrome / Edge 可一键安装，iPhone 用 Safari「分享 → 添加到主屏幕」，Firefox 用「创建快捷方式」；若是在微信里打开，先点「··· → 在浏览器打开」再添加。若菜单里也没有该选项（部分夸克、vivo 定制版浏览器会精简掉），请到系统权限里允许浏览器「创建桌面快捷方式」，或复制本页链接改用 Chrome / Edge 打开后添加。添加后可像 App 一样全屏打开，支持离线查看。<br>
     <b>提醒方式</b>：点「加入日历」会下载 .ics 日历文件（已内置提前闹钟），导入手机/电脑日历后由系统准点提醒；点工具栏「📖 日历教程」可随时查看各设备的导入步骤；「关注活动」配合浏览器通知，在打开页面时对已关注游戏的临期活动给出提醒。<br>
     <b>标记完成 / 不想关注</b>：做过的活动点「✓ 标记完成」，不感兴趣的点「🚫 不想关注」，两者效果相同——不再提醒、自动移到列表末尾对应分组并灰色渐隐；需要时点「↩ 恢复提醒 / ↩ 恢复关注」即可放回时间线。担心手滑误点，可点工具栏「🛡️ 防误触」开启，开启后点「不想关注」会先弹出确认框，确认后才归档（「恢复关注」不受影响，随时可撤销）。记录仅保存在本机浏览器。
+    <b>友情链接</b>：页面下方推荐两个洛克王国攻略类<b>微信小程序</b>（离愁轩、跃动多多工具箱）。网页无法直接唤起微信或转发给好友，点「复制小程序链接」后需自行粘贴到微信聊天里打开，或直接在微信搜索小程序名。<br>
     <div style="margin-top:8px"><button class="act-btn" id="demoBtn">🔍 按基准日 12-26 预览数据</button></div>
   </div>
 </div>
@@ -451,7 +486,18 @@ function gameInfo(key){
   return {key,name:key||'自定义游戏',color:'#0ca678'};
 }
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2400)}
+function toast(msg,ms){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),ms||2400)}
+async function copyText(text,okMsg){
+  try{await navigator.clipboard.writeText(text);toast(okMsg,4200);return true}
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+    let ok=false;
+    try{document.execCommand('copy');ok=true}catch(_){}
+    ta.remove();
+    toast(ok?okMsg:'复制失败，请手动在微信搜索小程序名',ok?4200:3000);
+    return ok;
+  }
+}
 
 // ===== 活动详情（点击卡片展开，不点则保持缩略列表）=====
 function safeUrl(u){const s=String(u||'').trim();return /^https?:\/\//i.test(s)?s:''}
@@ -750,17 +796,13 @@ document.getElementById('installBtn').onclick=()=>{
 };
 document.getElementById('installNow').onclick=()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null;show('installMask',false)})}};
 document.getElementById('installClose').onclick=()=>show('installMask',false);
-document.getElementById('copyLinkBtn').onclick=async function(){
-  const url=location.href;
-  try{await navigator.clipboard.writeText(url);toast('已复制链接，去 Chrome / 其他浏览器粘贴打开')}
-  catch(e){
-    const ta=document.createElement('textarea');ta.value=url;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
-    try{document.execCommand('copy');toast('已复制链接，去其他浏览器粘贴打开')}catch(_){toast('复制失败，请长按地址栏手动复制')}
-    ta.remove();
-  }
-};
+document.getElementById('copyLinkBtn').onclick=()=>copyText(location.href,'已复制链接，去 Chrome / 其他浏览器粘贴打开');
 document.getElementById('installMask').onclick=e=>{if(e.target.id==='installMask')show('installMask',false)};
 document.getElementById('calTutBtn').onclick=()=>openCalGuide();
+document.querySelectorAll('[data-mp]').forEach(b=>b.onclick=()=>{
+  const name=b.dataset.mpname||'';
+  copyText(b.dataset.mp,'已复制「'+name+'」小程序链接：打开微信 → 粘贴到「文件传输助手」或发给自己并点开；也可直接在微信搜索「'+name+'」');
+});
 document.getElementById('guardBtn').onclick=()=>{
   guard=!guard;
   write(LS.guard,guard);
