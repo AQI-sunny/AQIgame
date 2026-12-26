@@ -177,6 +177,8 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
 .friend-info em{font-style:normal;font-size:10px;font-weight:700;color:#0ca678;background:#e6fcf5;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px;white-space:nowrap}
 .friend-info p{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.55}
 .friend-ops{display:flex;gap:6px;flex-wrap:wrap}
+.friend-link{text-decoration:none;background:var(--primary);border-color:var(--primary);color:#fff}
+.friend-link:hover{background:#2f4bc4;border-color:#2f4bc4;color:#fff}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#1f2430;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:120;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -230,7 +232,7 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
   <!-- 友情链接 -->
   <div class="friends" id="friends">
     <div class="friends-hd">🔗 友情链接 <span class="sub">洛克王国攻略 · 微信小程序</span></div>
-    <div class="friends-note">以下为微信小程序，网页无法直接唤起微信或转发。请点「复制小程序链接」后，打开微信粘贴到「文件传输助手」或发给自己的聊天里点开（也可在微信内直接搜索小程序名）。</div>
+    <div class="friends-note">前两个是<b>微信小程序</b>：网页无法直接唤起微信或转发，请点「复制小程序链接」后，打开微信粘贴到「文件传输助手」或发给自己的聊天里点开，也可在微信内直接搜索小程序名。第三个是<b>作者主页</b>，想联系作者或看更多作品可直接点击访问。</div>
     <div class="friend">
       <div class="friend-ico">离</div>
       <div class="friend-info">
@@ -247,6 +249,14 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
       </div>
       <div class="friend-ops"><button class="act-btn friend-copy" data-mp="#小程序://多多工具/VCVdRXzbEuLxprl" data-mpname="跃动多多工具箱">📋 复制小程序链接</button></div>
     </div>
+    <div class="friend">
+      <div class="friend-ico">柒</div>
+      <div class="friend-info">
+        <b>AQI百宝箱 · 作者主页<em>作者其他作品</em></b>
+        <p>想联系作者，或看看作者还做了哪些其他小程序与作品？访问作者主页：linnea-seven-cq.online</p>
+      </div>
+      <div class="friend-ops"><a class="act-btn friend-link" href="https://linnea-seven-cq.online/" target="_blank" rel="noopener noreferrer">🔗 访问作者主页</a></div>
+    </div>
   </div>
 
   <div class="info" id="infoBox">
@@ -261,7 +271,7 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
     <b>添加到桌面</b>：点右上角「＋ 添加到桌面」，会自动识别你当前浏览器并给出对应步骤。多数手机自带浏览器（华为/小米/OPPO/vivo/QQ/UC/百度等）没有「安装」按钮，请点<b>底部「≡」或右上角「⋮」菜单 →「添加到主屏幕 / 添加到桌面」</b>；Chrome / Edge 可一键安装，iPhone 用 Safari「分享 → 添加到主屏幕」，Firefox 用「创建快捷方式」；若是在微信里打开，先点「··· → 在浏览器打开」再添加。若菜单里也没有该选项（部分夸克、vivo 定制版浏览器会精简掉），请到系统权限里允许浏览器「创建桌面快捷方式」，或复制本页链接改用 Chrome / Edge 打开后添加。添加后可像 App 一样全屏打开，支持离线查看。<br>
     <b>提醒方式</b>：点「加入日历」会下载 .ics 日历文件（已内置提前闹钟），导入手机/电脑日历后由系统准点提醒；点工具栏「📖 日历教程」可随时查看各设备的导入步骤；「关注活动」配合浏览器通知，在打开页面时对已关注游戏的临期活动给出提醒。<br>
     <b>标记完成 / 不想关注</b>：做过的活动点「✓ 标记完成」，不感兴趣的点「🚫 不想关注」，两者效果相同——不再提醒、自动移到列表末尾对应分组并灰色渐隐；需要时点「↩ 恢复提醒 / ↩ 恢复关注」即可放回时间线。担心手滑误点，可点工具栏「🛡️ 防误触」开启，开启后点「不想关注」会先弹出确认框，确认后才归档（「恢复关注」不受影响，随时可撤销）。记录仅保存在本机浏览器。
-    <b>友情链接</b>：页面下方推荐两个洛克王国攻略类<b>微信小程序</b>（离愁轩、跃动多多工具箱）。网页无法直接唤起微信或转发给好友，点「复制小程序链接」后需自行粘贴到微信聊天里打开，或直接在微信搜索小程序名。<br>
+    <b>友情链接</b>：页面下方推荐两个洛克王国攻略类<b>微信小程序</b>（离愁轩、跃动多多工具箱）和<b>作者主页</b>（linnea-seven-cq.online）。想联系作者或查看作者其他作品，点「🔗 访问作者主页」即可。小程序网页无法直接唤起微信或转发给好友，点「复制小程序链接」后需自行粘贴到微信聊天里打开，或直接在微信搜索小程序名。<br>
     <div style="margin-top:8px"><button class="act-btn" id="demoBtn">🔍 按基准日 12-26 预览数据</button></div>
     </div>
   </div>
