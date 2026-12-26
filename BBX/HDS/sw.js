@@ -1,8 +1,9 @@
-const CACHE = 'aqi-activity-sentry-v7';
+const CACHE = 'aqi-activity-sentry-v8';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './logo.png',
   './icon-192.png',
   './icon-512.png',
   './icon-180.png',
