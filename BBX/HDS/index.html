@@ -61,6 +61,7 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
 .search:focus{border-color:var(--primary)}
 .mini-btn{border:1px solid var(--line);background:#f8f9fc;color:var(--ink);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 .mini-btn:hover{border-color:#c5cde0}
+.mini-btn.on{background:#edf2ff;border-color:var(--primary);color:var(--primary)}
 
 /* Section */
 .section-title{display:flex;align-items:center;gap:8px;margin:22px 4px 10px;font-size:15px;font-weight:800}
@@ -200,6 +201,7 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
       <button class="mini-btn" id="notifyBtn">🔔 开启通知</button>
       <button class="mini-btn" id="exportBtn">📅 导出全部日历</button>
       <button class="mini-btn" id="calTutBtn">📖 日历教程</button>
+      <button class="mini-btn" id="guardBtn" title="开启后，点「不想关注」会先弹确认框，防止手滑误点">🛡️ 防误触：关</button>
       <button class="mini-btn" id="addBtn">＋ 自定义活动</button>
     </div>
   </div>
@@ -212,7 +214,7 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
     <b>查看详情</b>：点任意活动卡片（或「查看详情 ▾」按钮）展开完整信息、官网 / 搜索链接，再点一下收起；不点就保持缩略列表，链接在新窗口打开。<br>
     <b>添加到桌面</b>：点右上角「＋ 添加到桌面」，会自动识别你当前浏览器并给出对应步骤。多数手机自带浏览器（华为/小米/OPPO/vivo/QQ/UC/百度等）没有「安装」按钮，请点<b>底部「≡」或右上角「⋮」菜单 →「添加到主屏幕 / 添加到桌面」</b>；Chrome / Edge 可一键安装，iPhone 用 Safari「分享 → 添加到主屏幕」，Firefox 用「创建快捷方式」；若是在微信里打开，先点「··· → 在浏览器打开」再添加。若菜单里也没有该选项（部分夸克、vivo 定制版浏览器会精简掉），请到系统权限里允许浏览器「创建桌面快捷方式」，或复制本页链接改用 Chrome / Edge 打开后添加。添加后可像 App 一样全屏打开，支持离线查看。<br>
     <b>提醒方式</b>：点「加入日历」会下载 .ics 日历文件（已内置提前闹钟），导入手机/电脑日历后由系统准点提醒；点工具栏「📖 日历教程」可随时查看各设备的导入步骤；「关注活动」配合浏览器通知，在打开页面时对已关注游戏的临期活动给出提醒。<br>
-    <b>标记完成 / 不想关注</b>：做过的活动点「✓ 标记完成」，不感兴趣的点「🚫 不想关注」，两者效果相同——不再提醒、自动移到列表末尾对应分组并灰色渐隐；需要时点「↩ 恢复提醒 / ↩ 恢复关注」即可放回时间线。记录仅保存在本机浏览器。
+    <b>标记完成 / 不想关注</b>：做过的活动点「✓ 标记完成」，不感兴趣的点「🚫 不想关注」，两者效果相同——不再提醒、自动移到列表末尾对应分组并灰色渐隐；需要时点「↩ 恢复提醒 / ↩ 恢复关注」即可放回时间线。担心手滑误点，可点工具栏「🛡️ 防误触」开启，开启后点「不想关注」会先弹出确认框，确认后才归档（「恢复关注」不受影响，随时可撤销）。记录仅保存在本机浏览器。
     <div style="margin-top:8px"><button class="act-btn" id="demoBtn">🔍 按基准日 12-26 预览数据</button></div>
   </div>
 </div>
@@ -275,6 +277,15 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
     <p class="sub">下载的 .ics 文件已内置提醒闹钟（提前量你刚选的），把它导入手机或电脑自带的「日历」App，到点就会由系统弹通知/响铃提醒。按你的设备照着做：</p>
     <div id="calGuide"></div>
     <div class="modal-foot"><button class="btn-primary" id="calClose" style="flex:1">我知道了</button></div>
+  </div>
+</div>
+
+<!-- 防误触确认弹窗 -->
+<div class="mask" id="confirmMask">
+  <div class="modal" style="max-width:400px">
+    <h2 id="confirmTitle">确认操作</h2>
+    <p class="sub" id="confirmText"></p>
+    <div class="modal-foot"><button class="btn-ghost" id="confirmCancel" style="flex:1">取消</button><button class="btn-primary" id="confirmOk" style="flex:1">确认</button></div>
   </div>
 </div>
 
@@ -404,7 +415,7 @@ const BUILTIN = [
 ];
 
 // ===== 本地状态 =====
-const LS = {watch:'hs_watch_v1', custom:'hs_custom_v1', lead:'hs_lead_v1', done:'hs_done_v1', mute:'hs_mute_v1', follow:'hs_follow_v1'};
+const LS = {watch:'hs_watch_v1', custom:'hs_custom_v1', lead:'hs_lead_v1', done:'hs_done_v1', mute:'hs_mute_v1', follow:'hs_follow_v1', guard:'hs_guard_v1'};
 const read = (k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const write = (k,v)=>localStorage.setItem(k,JSON.stringify(v));
 let watch = read(LS.watch,{});
@@ -413,6 +424,7 @@ let done = read(LS.done,{});
 let mute = read(LS.mute,{});
 // 关注的游戏 key 数组；null 表示首次使用，默认关注全部游戏
 let follow = read(LS.follow,null);
+let guard = !!read(LS.guard,false); // 防误触模式：开启后点「不想关注」先弹确认框
 let curGame = 'all', keyword = '', demoDate = null, leadTarget = null, pickFollow = [];
 let expanded = {}; // 已展开详情的活动 key（点一下展开，再点收起）
 
@@ -573,9 +585,13 @@ function render(){
   });
   box.querySelectorAll('[data-mute]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.mute;
-    if(mute[k]){delete mute[k];toast('已恢复关注，活动回到时间线')}
-    else{mute[k]=true;delete done[k];toast('已设为不想关注，不再提醒并移至末尾')}
-    write(LS.mute,mute);write(LS.done,done);render();
+    if(mute[k]){delete mute[k];toast('已恢复关注，活动回到时间线');write(LS.mute,mute);render();return}
+    const apply=()=>{mute[k]=true;delete done[k];toast('已设为不想关注，不再提醒并移至末尾');write(LS.mute,mute);write(LS.done,done);render()};
+    if(guard){
+      const a=allActivities().find(x=>x.key===k);
+      const gi=gameInfo(a?a.gameKey:'');
+      askConfirm('确认设为「不想关注」？','将把「'+(a?a.title:'该活动')+'」（'+gi.name+'）移到列表末尾并停止提醒，之后可在「不想关注」分组点「↩ 恢复关注」找回。','确认不想关注',apply);
+    } else apply();
   });
   box.querySelectorAll('[data-watch]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.watch;
@@ -598,6 +614,27 @@ function render(){
   });
 }
 function show(id,on){document.getElementById(id).classList.toggle('show',on)}
+
+// ===== 防误触确认弹窗 =====
+let confirmCb=null;
+function askConfirm(title,text,okLabel,cb){
+  confirmCb=cb;
+  document.getElementById('confirmTitle').textContent=title;
+  document.getElementById('confirmText').textContent=text;
+  document.getElementById('confirmOk').textContent=okLabel||'确认';
+  show('confirmMask',true);
+}
+function closeConfirm(run){
+  const cb=confirmCb;confirmCb=null;
+  show('confirmMask',false);
+  if(run&&cb)cb();
+}
+function updateGuardBtn(){
+  const b=document.getElementById('guardBtn');
+  if(!b)return;
+  b.textContent='🛡️ 防误触：'+(guard?'开':'关');
+  b.classList.toggle('on',guard);
+}
 
 // ===== 日历导出 =====
 function icsDate(s,hour){return s.replace(/-/g,'')+'T'+String(hour).padStart(2,'0')+'0000'}
@@ -724,6 +761,16 @@ document.getElementById('copyLinkBtn').onclick=async function(){
 };
 document.getElementById('installMask').onclick=e=>{if(e.target.id==='installMask')show('installMask',false)};
 document.getElementById('calTutBtn').onclick=()=>openCalGuide();
+document.getElementById('guardBtn').onclick=()=>{
+  guard=!guard;
+  write(LS.guard,guard);
+  updateGuardBtn();
+  toast(guard?'已开启防误触：点「不想关注」会先弹确认框':'已关闭防误触');
+};
+updateGuardBtn();
+document.getElementById('confirmCancel').onclick=()=>closeConfirm(false);
+document.getElementById('confirmOk').onclick=()=>closeConfirm(true);
+document.getElementById('confirmMask').onclick=e=>{if(e.target.id==='confirmMask')closeConfirm(false)};
 document.getElementById('calClose').onclick=()=>show('calMask',false);
 document.getElementById('calMask').onclick=e=>{if(e.target.id==='calMask')show('calMask',false)};
 

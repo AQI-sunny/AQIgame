@@ -1,4 +1,4 @@
-const CACHE = 'aqi-activity-sentry-v8';
+const CACHE = 'aqi-activity-sentry-v9';
 const ASSETS = [
   './',
   './index.html',
