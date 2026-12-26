@@ -158,6 +158,13 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
 /* Footer / toast */
 .info{margin-top:26px;background:#eef2ff;border:1px solid #dbe4ff;border-radius:14px;padding:14px 16px;font-size:12px;color:#495057;line-height:1.7}
 .info b{color:var(--primary)}
+.info-toggle{width:100%;display:flex;align-items:center;gap:10px;background:none;border:none;padding:0;text-align:left;cursor:pointer;font-family:inherit;color:inherit}
+.info-hd-txt{flex:1;min-width:0;font-size:13px}
+.info-hd-txt b{font-size:14px}
+.info-hd-txt small{display:block;font-size:11.5px;color:#6b7a99;font-weight:500;margin-top:3px;line-height:1.5}
+.info-arrow{font-size:12px;font-weight:700;color:var(--primary);flex-shrink:0;background:#fff;border:1px solid #dbe4ff;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.info-body{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed #cdd7f5}
+.info.open .info-body{display:block}
 /* 友情链接 */
 .friends{margin-top:22px;background:var(--card);border:1px solid #e3e9ff;border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
 .friends-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;font-weight:800}
@@ -242,7 +249,12 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
     </div>
   </div>
 
-  <div class="info">
+  <div class="info" id="infoBox">
+    <button class="info-toggle" id="infoToggle" type="button" aria-expanded="false">
+      <span class="info-hd-txt"><b>关于AQI百宝箱之活动哨</b><small>玩法说明 · 添加到桌面 · 提醒方式 · 防误触 · 友情链接（点击展开 / 收起）</small></span>
+      <span class="info-arrow" id="infoArrow">展开 ▾</span>
+    </button>
+    <div class="info-body" id="infoBody">
     <b>关于AQI百宝箱之活动哨</b> · 面向上班族的多游戏活动时间线提醒工具。已内置洛克王国：世界、洛克王国（页游）、饥困荒野、云顶之弈、金铲铲之战、QQ农场、QQ飞车手游、王者荣耀、第五人格共 <b>9 款游戏</b> 的近期活动，依据官方公告与公开活动日历整理，<b>基准日 2026-12-26</b>，仅供速览，具体时间请以游戏内公告为准。<br>
     <b>关注游戏</b>：点「🎮 关注游戏」勾选你玩的游戏，首页时间线、统计、浏览器通知、导出日历都<b>只针对已关注的游戏</b>生效，不关心的游戏不展示也不推送；首次打开默认关注全部游戏，随时可调整。<br>
     <b>查看详情</b>：点任意活动卡片（或「查看详情 ▾」按钮）展开完整信息、官网 / 搜索链接，再点一下收起；不点就保持缩略列表，链接在新窗口打开。<br>
@@ -251,6 +263,7 @@ header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;hei
     <b>标记完成 / 不想关注</b>：做过的活动点「✓ 标记完成」，不感兴趣的点「🚫 不想关注」，两者效果相同——不再提醒、自动移到列表末尾对应分组并灰色渐隐；需要时点「↩ 恢复提醒 / ↩ 恢复关注」即可放回时间线。担心手滑误点，可点工具栏「🛡️ 防误触」开启，开启后点「不想关注」会先弹出确认框，确认后才归档（「恢复关注」不受影响，随时可撤销）。记录仅保存在本机浏览器。
     <b>友情链接</b>：页面下方推荐两个洛克王国攻略类<b>微信小程序</b>（离愁轩、跃动多多工具箱）。网页无法直接唤起微信或转发给好友，点「复制小程序链接」后需自行粘贴到微信聊天里打开，或直接在微信搜索小程序名。<br>
     <div style="margin-top:8px"><button class="act-btn" id="demoBtn">🔍 按基准日 12-26 预览数据</button></div>
+    </div>
   </div>
 </div>
 
@@ -798,6 +811,13 @@ document.getElementById('installNow').onclick=()=>{if(deferredPrompt){deferredPr
 document.getElementById('installClose').onclick=()=>show('installMask',false);
 document.getElementById('copyLinkBtn').onclick=()=>copyText(location.href,'已复制链接，去 Chrome / 其他浏览器粘贴打开');
 document.getElementById('installMask').onclick=e=>{if(e.target.id==='installMask')show('installMask',false)};
+// 底部说明默认折叠，点击展开/收起
+const infoBox=document.getElementById('infoBox'),infoToggle=document.getElementById('infoToggle'),infoArrow=document.getElementById('infoArrow');
+infoToggle.onclick=()=>{
+  const open=infoBox.classList.toggle('open');
+  infoArrow.textContent=open?'收起 ▴':'展开 ▾';
+  infoToggle.setAttribute('aria-expanded',open?'true':'false');
+};
 document.getElementById('calTutBtn').onclick=()=>openCalGuide();
 document.querySelectorAll('[data-mp]').forEach(b=>b.onclick=()=>{
   const name=b.dataset.mpname||'';
