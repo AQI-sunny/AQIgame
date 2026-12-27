@@ -23,7 +23,7 @@
   --radius: 14px;
   --radius-sm: 9px;
   --shadow: 0 12px 34px rgba(0, 0, 0, .40);
-  --nav-w: 214px;
+  --nav-w: 236px;
 }
 
 * { box-sizing: border-box; }
@@ -79,7 +79,7 @@ body {
   background: linear-gradient(135deg, var(--accent), var(--accent2));
   box-shadow: 0 6px 16px rgba(79, 195, 247, .35);
 }
-.brand b { display: block; font-size: 15px; letter-spacing: .5px; }
+.brand b { display: block; font-size: 14px; letter-spacing: .2px; white-space: nowrap; }
 .brand small { color: var(--sub); font-size: 11px; }
 
 .tabs {
@@ -417,6 +417,30 @@ input::placeholder, textarea::placeholder { color: #5c6579; }
 .tut-item .tut-out { display: block; color: var(--accent); font-size: 12px; margin-bottom: 8px; }
 .tut-item ol { margin: 0; padding-left: 20px; color: var(--sub2); font-size: 12.5px; line-height: 1.85; }
 .tut-item li { margin-bottom: 2px; }
+
+/* ------------------------------------------------------------------ 新手教程 */
+.guide-hero { border-color: rgba(79, 195, 247, .32); }
+.guide-hero-t { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+.guide-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.guide-tags span {
+  padding: 4px 10px; border-radius: 20px; font-size: 12px;
+  background: var(--card2); border: 1px solid var(--line); color: var(--sub2);
+}
+.guide-step {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 11px 0; border-top: 1px solid var(--line);
+}
+.guide-step:first-of-type { border-top: none; }
+.guide-step > div > b { display: block; font-size: 14.5px; }
+.guide-num {
+  flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 13px; font-weight: 800;
+  color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2));
+}
+.guide-step .hint { margin: 4px 0 2px; }
+.guide-step .mini, .guide-step .primary { margin-top: 6px; }
+[data-theme="light"] .guide-hero { border-color: rgba(47, 123, 246, .32); }
+[data-theme="light"] .guide-tags span { background: #f7faff; }
 
 /* ------------------------------------------------------------------ 账单列表 */
 .list-head {

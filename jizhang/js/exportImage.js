@@ -321,7 +321,7 @@
     ctx.textAlign = 'right';
     ctx.font = 'bold 12px ' + F;
     ctx.fillStyle = T.grad[0];
-    ctx.fillText('AQI的记账助手 · 本地离线 · 金额精确', padX + innerW, footTop + 46);
+    ctx.fillText('AQI百宝箱之记账助手 · 本地离线 · 金额精确', padX + innerW, footTop + 46);
 
     return canvas;
   }

@@ -286,6 +286,7 @@
   }
 
   var TABS = [
+    { id: 'guide', icon: '📖', name: '新手教程' },
     { id: 'bills', icon: '📋', name: '账单' },
     { id: 'merchants', icon: '🏪', name: '商户' },
     { id: 'import', icon: '📥', name: '导入' },
@@ -329,7 +330,7 @@
     var bills = allBills();
     var n = bills.length;
     return '<aside class="nav">' +
-      '<div class="brand"><span class="logo">账</span><div><b>AQI的记账助手</b><small>本地·离线·精确</small></div></div>' +
+      '<div class="brand"><span class="logo">账</span><div><b>AQI百宝箱之记账助手</b><small>本地·离线·精确</small></div></div>' +
       '<nav class="tabs">' + orderedTabs().map(function (t) {
         return '<button class="tab' + (S.tab === t.id ? ' active' : '') + '" data-act="tab" data-tab="' + t.id + '">' +
           '<i>' + t.icon + '</i><span>' + t.name + '</span>' +
@@ -344,6 +345,7 @@
 
   function viewHtml() {
     switch (S.tab) {
+      case 'guide': return viewGuide();
       case 'bills': return viewBills();
       case 'merchants': return viewMerchants();
       case 'import': return viewImport();
@@ -356,6 +358,113 @@
       case 'settings': return viewSettings();
     }
     return '';
+  }
+
+  /* ============================================================ 新手教程 */
+  function viewGuide() {
+    var go = function (tab) { return 'data-act="tab" data-tab="' + tab + '"'; };
+    return '<section class="page"><header class="page-head"><h1>新手教程</h1>' +
+      '<span class="pill">3 分钟上手</span></header>' +
+
+      '<div class="card guide-hero">' +
+      '<div class="guide-hero-t">👋 欢迎使用 AQI百宝箱之记账助手</div>' +
+      '<p class="hint">把微信、支付宝、银行卡等平台导出的账单，变成一个清清楚楚的账本：自动分类、查重、筛选、算账、画图表，还能导出长图保存。' +
+      '<b>纯本地、不联网、不用注册</b>，打开网页就能用，数据只留在你自己的浏览器里。</p>' +
+      '<div class="guide-tags"><span>🔒 本地离线</span><span>💯 金额精确到分</span><span>🆓 免费无广告</span></div>' +
+      '<div class="actions">' +
+      '<button class="primary" ' + go('import') + '>📥 去导入账单</button>' +
+      '<button class="ghost" ' + go('bills') + '>📋 看看账单</button>' +
+      '<button class="ghost" data-act="backup-export">💾 导出备份</button>' +
+      '</div></div>' +
+
+      '<div class="card"><b>一、这个记账助手有什么用？</b>' +
+      '<p class="hint">它专门帮你把「散落在各个 App 里的账单」整理成一目了然的账本，主要能做这些事：</p>' +
+      '<div class="tut-grid">' +
+      '<div class="tut-item"><b>📥 一键导入各平台账单</b><span class="tut-out">微信 / 支付宝 / 银行 / 美团 / 京东…</span>' +
+      '<ol><li>支持 .xlsx / .csv / .txt 文件，也能直接粘贴文字</li><li>自动识别列、识别来源，按关键词自动分类</li></ol></div>' +
+      '<div class="tut-item"><b>🔍 查重与整理</b><span class="tut-out">把账目理干净</span>' +
+      '<ol><li>按单号 / 金额查重，一键清掉重复账单</li><li>把转账、还款、红包等不计入开销的排除掉</li><li>自定义规则、批量改分类、加标签和备注</li></ol></div>' +
+      '<div class="tut-item"><b>📊 统计与图表</b><span class="tut-out">钱到底花在哪了</span>' +
+      '<ol><li>按分类 / 来源 / 商户 / 月份等 9 种维度画图</li><li>筛选结果实时统计命中条数与合计</li><li>计算器可一步步点账单算账</li></ol></div>' +
+      '<div class="tut-item"><b>🖼️ 导出与备份</b><span class="tut-out">带走你的数据</span>' +
+      '<ol><li>生成长图 / CSV，方便发给自己或存档</li><li>导出 JSON 备份，换设备也能恢复</li></ol></div>' +
+      '</div></div>' +
+
+      '<div class="card"><b>二、主要针对什么人群？</b>' +
+      '<p class="hint">如果你符合下面任意一条，这个工具就是给你做的：</p>' +
+      '<div class="tut-grid">' +
+      '<div class="tut-item"><b>想弄清「钱都花哪了」的人</b><span class="tut-out">月光 / 攒钱 / 记账新手</span>' +
+      '<ol><li>不用手动一笔笔敲，导进去就有分类和图表</li></ol></div>' +
+      '<div class="tut-item"><b>需要对账、报销、做月度小结的人</b><span class="tut-out">上班族 / 自由职业</span>' +
+      '<ol><li>按时间段筛选、导出长图或 CSV 交差</li><li>钱包页记下银行卡与平台余额</li></ol></div>' +
+      '<div class="tut-item"><b>情侣 / 家庭一起理账</b><span class="tut-out">共同开销一目了然</span>' +
+      '<ol><li>把各自的账单合并导入，统一分类统计</li><li>用分组把「共同开销」「个人开销」分开</li></ol></div>' +
+      '<div class="tut-item"><b>注重隐私、不想上云的人</b><span class="tut-out">账单敏感数据不出本机</span>' +
+      '<ol><li>不联网、不注册、不上传任何服务器</li><li>钱数用 BigInt 精确计算，不怕小数误差</li></ol></div>' +
+      '</div></div>' +
+
+      '<div class="card"><b>三、怎么使用？跟着这 4 步走</b>' +
+      '<div class="guide-step"><span class="guide-num">1</span><div><b>导入账单</b>' +
+      '<p class="hint">点左边「📥 导入」，把导出的账单文件拖进虚线框（或点「选择文件」）；' +
+      '确认自动识别的列对应关系后点导入。也可以直接把账单文字粘贴进来解析。' +
+      '<button class="mini" ' + go('import') + '>去导入页 →</button></p></div></div>' +
+      '<div class="guide-step"><span class="guide-num">2</span><div><b>核对与整理</b>' +
+      '<p class="hint">在「📋 账单」里按类型、分类、来源、商户、日期筛选核对；' +
+      '用「🗂️ 整理」里的查重清掉重复账单、把转账 / 还款等加进排除，再用「🏪 商户」「📁 分组」归类。' +
+      '<button class="mini" ' + go('bills') + '>去看账单 →</button></p></div></div>' +
+      '<div class="guide-step"><span class="guide-num">3</span><div><b>看统计、算账</b>' +
+      '<p class="hint">打开「📊 图表」按分类 / 月份 / 商户看支出分布；' +
+      '「🧮 计算器」可以点账单一步步加减；「💰 钱包」记录各平台与银行卡余额。' +
+      '<button class="mini" ' + go('charts') + '>去看图表 →</button></p></div></div>' +
+      '<div class="guide-step"><span class="guide-num">4</span><div><b>导出与保存</b>' +
+      '<p class="hint">在「🖼️ 导出」生成长图或 CSV，并<b>定期导出 JSON 备份</b>（详见下一节）。' +
+      '<button class="mini" ' + go('export') + '>去导出页 →</button></p></div></div>' +
+      '</div>' +
+
+      '<div class="card"><b>四、怎么保存本地？数据会丢吗？</b>' +
+      '<p class="hint">这一节很重要，花半分钟看一下：</p>' +
+      '<div class="guide-step"><span class="guide-num">✓</span><div><b>自动保存（不用点保存按钮）</b>' +
+      '<p class="hint">你每次导入、改分类、加备注，都会<b>自动保存在当前浏览器</b>里。关掉网页、下次再打开，数据都还在。</p></div></div>' +
+      '<div class="guide-step"><span class="guide-num">!</span><div><b>数据只在这台设备的这个浏览器里</b>' +
+      '<p class="hint">它<b>不上传服务器</b>，所以也没有云同步。<span class="warn">清理浏览器缓存 / 站点数据、换浏览器、换电脑、用无痕模式打开</span>，都会看不到原来的数据。</p></div></div>' +
+      '<div class="guide-step"><span class="guide-num">💾</span><div><b>务必定期导出 JSON 备份（防丢关键）</b>' +
+      '<p class="hint">点左下角「导出备份」，或在「🖼️ 导出」页点「导出 JSON 备份」，把得到的 .json 文件存到电脑或网盘。' +
+      '换设备 / 清缓存后，点「导入备份」选中这个文件就能完整恢复。' +
+      '<button class="mini" data-act="backup-export">立即导出备份</button></p></div></div>' +
+      '<div class="guide-step"><span class="guide-num">🔖</span><div><b>做个快捷方式，下次直接打开</b>' +
+      '<p class="hint">电脑：在「⚙️ 设置」点「生成电脑桌面快捷方式」，把下载的 .url 文件放到桌面，双击即开。' +
+      '手机：用浏览器打开本页后选「添加到主屏幕」。</p></div></div>' +
+      '</div>' +
+
+      '<div class="card"><b>五、怎么导入数据？</b>' +
+      '<p class="hint">支持 <b>.xlsx / .csv / .txt</b> 文件，以及直接<b>粘贴账单文字</b>。常见来源与导出办法：</p>' +
+      '<div class="tut-grid">' +
+      '<div class="tut-item"><b>💚 微信支付</b><span class="tut-out">导出 .csv（邮件压缩包先解压）</span>' +
+      '<ol><li>微信 → 我 → 服务 → 钱包 → 右上角「账单」</li><li>「常见问题」→「下载账单」→「用于个人对账」</li><li>选时间范围、填邮箱，下载并解压后导入</li></ol></div>' +
+      '<div class="tut-item"><b>💙 支付宝</b><span class="tut-out">导出 .csv（建议按月导出）</span>' +
+      '<ol><li>支付宝 → 我的 → 账单 → 右上角「···」</li><li>「开具交易流水证明 / 账单导出」→「用于个人对账」</li><li>选时间范围、填邮箱，下载并解压后导入</li></ol></div>' +
+      '<div class="tut-item"><b>🏦 银行 / 信用卡</b><span class="tut-out">导出 Excel / CSV</span>' +
+      '<ol><li>手机银行 → 账户明细 / 交易流水 → 导出</li><li>若只有 .xls，先用 Excel / WPS 另存为 .xlsx</li></ol></div>' +
+      '<div class="tut-item"><b>🧡 美团 / 抖音 / 拼多多 / 京东等</b><span class="tut-out">有导出就导出，没有就粘贴文字</span>' +
+      '<ol><li>找「账单 / 交易流水 / 导出」入口发到邮箱</li><li>没有导出入口：复制账单明细文字，粘贴到导入页解析</li></ol></div>' +
+      '</div>' +
+      '<p class="hint">💡 导入页里还有<b>「各平台账单怎么导出？点这里看教程」</b>，步骤更详细且可以自己编辑。' +
+      '多份账单如有重复，导入后用「🗂️ 整理 → 查重」一键清理。' +
+      '<button class="primary" ' + go('import') + '>📥 现在去导入</button></p>' +
+      '</div>' +
+
+      '<div class="card"><b>六、常见问题</b>' +
+      '<details class="adv"><summary>我的账单会被上传到网上吗？</summary>' +
+      '<p class="hint">不会。本工具是纯前端本地运行，没有后端、不联网、不收集账号，所有数据只存在你自己的浏览器里。' +
+      '正因如此，记得按上面第四节<b>定期导出 JSON 备份</b>。</p></details>' +
+      '<details class="adv"><summary>金额会不会出现 0.1 + 0.2 这种小数误差？</summary>' +
+      '<p class="hint">不会。金额全部用 BigInt 放大成整数精确运算，精确到分，适合认真对账。</p></details>' +
+      '<details class="adv"><summary>手机能用吗？要装 App 吗？</summary>' +
+      '<p class="hint">不用装 App，手机浏览器打开就能用；建议添加到主屏幕，用起来跟 App 一样方便。</p></details>' +
+      '<details class="adv"><summary>第一次打开是空的，正常吗？</summary>' +
+      '<p class="hint">正常。数据不会预置，先按第三步「导入账单」把微信 / 支付宝等账单导进来，页面就有内容了。</p></details>' +
+      '</div>' +
+      '</section>';
   }
 
   /* ============================================================ 账单列表 */
@@ -607,7 +716,7 @@
       '<button class="lh amount" data-act="sort" data-key="amount">金额' + sortMark('amount') + '</button>' +
       '</div>' +
       '<div class="bill-list">' +
-      (shown.length ? shown.map(billRow).join('') : '<div class="empty">还没有账单，去「导入」页导入 txt / xlsx 账单吧</div>') +
+      (shown.length ? shown.map(billRow).join('') : '<div class="empty">还没有账单，先看看 <button class="mini" data-act="tab" data-tab="guide">📖 新手教程</button>，或去「导入」页导入 txt / xlsx 账单吧</div>') +
       '</div>' +
       (list.length > shown.length ? '<div class="more"><button class="ghost" data-act="load-more">加载更多（还有 ' + (list.length - shown.length) + ' 条）</button></div>' : '') +
       '</section>';
@@ -1723,7 +1832,7 @@
       (merchantExcludes().length ? '<div class="rule-import"><button class="ghost" data-act="mex-clear">清空全部排除规则</button></div>' : '') +
       '</div>' +
       '<div class="card"><b>桌面快捷方式</b>' +
-      '<p class="hint">电脑：点下面按钮下载一个带图标的「AQI的记账助手.url」快捷方式，丢到桌面即可。<br>' +
+      '<p class="hint">电脑：点下面按钮下载一个带图标的「AQI百宝箱之记账助手.url」快捷方式，丢到桌面即可。<br>' +
       '（图标来自 <code>assets/AQI的记账助手.ico</code>，请勿删除该文件）<br>' +
       '手机：用浏览器打开本文件后，选择「添加到主屏幕」。</p>' +
       '<button class="ghost" data-act="make-shortcut">生成电脑桌面快捷方式文件</button>' +
@@ -3138,7 +3247,7 @@
     if (act === 'export-csv') { exportCsv(); return; }
 
     /* 设置 / 备份 */
-    if (act === 'backup-export') { Util.download('AQI的记账助手备份_' + Util.todayISO() + '.json', Store.exportJSON(), 'application/json'); toast('备份已导出', 'ok'); return; }
+    if (act === 'backup-export') { Util.download('AQI百宝箱之记账助手备份_' + Util.todayISO() + '.json', Store.exportJSON(), 'application/json'); toast('备份已导出', 'ok'); return; }
     if (act === 'backup-import') {
       var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json';
       inp.onchange = function () {
@@ -3399,9 +3508,9 @@
     if (ico) lines.push('IconFile=' + ico);
     // .url 是 Windows INI 文件，带 UTF-8 BOM 才能正确读取中文路径
     var content = '\uFEFF' + lines.join('\r\n') + '\r\n';
-    Util.download('AQI的记账助手.url', content, 'application/octet-stream');
+    Util.download('AQI百宝箱之记账助手.url', content, 'application/octet-stream');
     toast(ico
-      ? '已生成「AQI的记账助手.url」（含图标），拖到桌面即可'
+      ? '已生成「AQI百宝箱之记账助手.url」（含图标），拖到桌面即可'
       : '已生成快捷方式文件，拖到桌面即可；若图标为空，请把 assets 目录里的 ico 一并放到项目内', 'ok');
   }
 
