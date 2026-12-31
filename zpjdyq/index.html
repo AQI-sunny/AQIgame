@@ -12,12 +12,13 @@
     --ok:#16a34a;
     --shadow:0 18px 50px rgba(60,70,130,.12);
   }
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{
     margin:0; min-height:100vh; color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
     background:linear-gradient(135deg,var(--bg1),var(--bg2));
     padding:28px 18px 60px;
+    -webkit-text-size-adjust:100%;text-size-adjust:100%
   }
   .wrap{max-width:1180px;margin:0 auto}
   header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
@@ -44,7 +45,11 @@
   .btn.danger:hover{border-color:#e04f5f;color:#e04f5f}
 
   .layout{display:grid;grid-template-columns:430px 1fr;gap:22px;align-items:start}
-  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+  /* 移动端：单列并把转盘置顶，所有设置面板顺延到转盘之后 */
+  @media(max-width:900px){
+    .layout{grid-template-columns:1fr}
+    .layout > .stage-card{order:-1}
+  }
   .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px}
   .card + .card{margin-top:18px}
   .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
@@ -59,7 +64,7 @@
   }
   input[type=text]:focus,input[type=number]:focus,textarea:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(91,91,214,.1)}
 
-  .opt-list{display:flex;flex-direction:column;gap:9px;margin-bottom:12px;max-height:330px;overflow:auto;padding-right:4px}
+  .opt-list{display:flex;flex-direction:column;gap:9px;margin-bottom:12px;max-height:330px;overflow:auto;-webkit-overflow-scrolling:touch;padding-right:4px}
   .opt-row{
     display:grid;grid-template-columns:34px 1fr 78px 26px;gap:8px;align-items:center;
     background:#fafbff;border:1px solid var(--line);border-radius:12px;padding:8px
@@ -117,7 +122,7 @@
   .switch-info span{font-size:11px;color:var(--muted)}
   .switch{position:relative;width:42px;height:24px;flex:none}
   .switch input{opacity:0;width:0;height:0}
-  .slider{position:absolute;inset:0;background:#d8dce8;border-radius:24px;cursor:pointer;transition:.2s}
+  .slider{position:absolute;top:0;left:0;right:0;bottom:0;background:#d8dce8;border-radius:24px;cursor:pointer;transition:.2s}
   .slider:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 2px 5px rgba(0,0,0,.15)}
   .switch input:checked + .slider{background:linear-gradient(135deg,var(--accent),var(--accent2))}
   .switch input:checked + .slider:before{transform:translateX(18px)}
@@ -127,11 +132,14 @@
   .stage-card:before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.10),transparent 68%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
   .q-title{font-size:18px;font-weight:800;text-align:center;margin:0 0 4px;position:relative}
   .q-sub{font-size:12px;color:var(--muted);margin-bottom:22px;position:relative}
-  .wheel-area{position:relative;width:min(400px,86vw);height:min(400px,86vw)}
-  .wheel-shadow{position:absolute;inset:-3.5%;border-radius:50%;background:#fff;box-shadow:0 16px 40px rgba(70,60,140,.18),0 0 0 6px rgba(255,255,255,.7);pointer-events:none}
+  .wheel-area{position:relative;width:86vw;max-width:400px;height:86vw;max-height:400px}
+  .wheel-shadow{position:absolute;top:-3.5%;left:-3.5%;right:-3.5%;bottom:-3.5%;border-radius:50%;background:#fff;box-shadow:0 16px 40px rgba(70,60,140,.18),0 0 0 6px rgba(255,255,255,.7);pointer-events:none}
   #wheel{width:100%;height:100%;display:block;border-radius:50%;touch-action:manipulation}
   .pointer{
     position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;
+    border-left:12px solid transparent;
+    border-right:12px solid transparent;
+    border-top:24px solid #ff4757;
     border-left:clamp(10px,3.2vw,14px) solid transparent;
     border-right:clamp(10px,3.2vw,14px) solid transparent;
     border-top:clamp(20px,6.4vw,26px) solid #ff4757;
@@ -139,9 +147,9 @@
   }
   .hub{
     position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:24%;height:24%;border-radius:50%;
-    border:clamp(3px,1.1vw,5px) solid #fff;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
-    font-size:clamp(12px,4vw,16px);font-weight:800;cursor:pointer;z-index:4;box-shadow:0 8px 22px rgba(91,91,214,.4);
-    transition:transform .2s;letter-spacing:1px
+    border:4px solid #fff;border:clamp(3px,1.1vw,5px) solid #fff;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+    font-size:14px;font-size:clamp(12px,4vw,16px);font-weight:800;cursor:pointer;z-index:4;box-shadow:0 8px 22px rgba(91,91,214,.4);
+    transition:transform .2s;letter-spacing:1px;-webkit-appearance:none;appearance:none
   }
   .hub:hover{transform:translate(-50%,-50%) scale(1.05)}
   .hub:disabled{cursor:not-allowed;opacity:.85}
@@ -167,7 +175,7 @@
     font-size:11px;color:var(--ink);cursor:pointer;transition:.15s;font-weight:600
   }
   .example-btn:hover{border-color:var(--accent);color:var(--accent);background:#f5f5ff;transform:translateY(-1px)}
-  .saved-list{display:flex;flex-direction:column;gap:7px;max-height:230px;overflow:auto;padding-right:3px}
+  .saved-list{display:flex;flex-direction:column;gap:7px;max-height:230px;overflow:auto;-webkit-overflow-scrolling:touch;padding-right:3px}
   .saved-item{
     display:flex;align-items:center;gap:7px;background:#fafbff;border:1px solid var(--line);
     border-radius:10px;padding:8px
@@ -178,9 +186,9 @@
   .saved-item .btn{padding:5px 8px;font-size:11px;flex:none}
 
   /* modal */
-  .overlay{position:fixed;inset:0;background:rgba(24,28,50,.5);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(24,28,50,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
   .overlay.show{display:flex}
-  .modal{background:#fff;border-radius:20px;width:min(520px,100%);padding:24px;box-shadow:0 25px 70px rgba(0,0,0,.25)}
+  .modal{background:#fff;border-radius:20px;width:100%;max-width:520px;padding:24px;box-shadow:0 25px 70px rgba(0,0,0,.25)}
   .modal h3{margin:0 0 6px;font-size:17px}
   .modal p{margin:0 0 14px;font-size:12px;color:var(--muted);line-height:1.6}
   .modal textarea{min-height:180px;resize:vertical;font-family:inherit;line-height:1.7}
@@ -195,6 +203,9 @@
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
   /* ---------- 移动端适配 ---------- */
+  @media(max-width:900px){
+    .stage-card{min-height:0;padding:26px 16px 22px}
+  }
   @media(max-width:600px){
     body{padding:14px 10px 44px}
     header.top{gap:12px;margin-bottom:16px}
@@ -203,6 +214,7 @@
     .brand p{font-size:11px}
     .top-actions{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
     .top-actions .btn{padding:9px 3px;font-size:11px;justify-content:center}
+    .top-actions .btn,.spin-bar .btn{white-space:nowrap}
     .card{padding:15px;border-radius:16px}
     .card + .card{margin-top:12px}
     .opt-list{max-height:290px}
@@ -214,7 +226,7 @@
     .palette input[type=color]{height:34px}
     .mini-fields{gap:10px}
     .stage-card{padding:22px 12px 18px;min-height:0}
-    .stage-card:before{width:110%;height:auto;aspect-ratio:1}
+    .stage-card:before{width:110%;height:110%}
     .q-title{font-size:16px}
     .q-sub{font-size:11px;margin-bottom:16px}
     .spin-bar{margin-top:20px;gap:8px}
@@ -225,9 +237,13 @@
     .saved-item .info{flex-basis:100%}
     .result{font-size:13px;padding:10px 14px;margin-top:14px}
     .result.win b{font-size:19px}
-    .modal{padding:18px}
+    .modal{padding:18px;max-height:calc(100vh - 40px);overflow:auto}
     .modal-actions{flex-wrap:wrap}
     .modal-actions .btn{flex:1;justify-content:center}
+    /* iOS Safari 聚焦字号 <16px 会自动放大页面，输入框统一提到 16px */
+    input[type=text],input[type=number],textarea{font-size:16px}
+    .opt-main input,.weight-box input{font-size:16px}
+    .json-box{font-size:16px!important}
   }
   @media(max-width:380px){
     .top-actions{grid-template-columns:repeat(3,1fr)}
@@ -306,7 +322,7 @@
             <button class="btn primary sm" id="jsonApply">应用配置</button>
           </div>
         </div>
-        <textarea id="jsonBox" style="min-height:150px;font-family:Consolas,Monaco,monospace;font-size:11px;line-height:1.5"></textarea>
+        <textarea id="jsonBox" class="json-box" style="min-height:150px;font-family:Consolas,Monaco,monospace;font-size:11px;line-height:1.5"></textarea>
         <div class="hint" style="margin-top:6px">直接粘贴配置 JSON，点「应用配置」即可生效</div>
       </div>
 
