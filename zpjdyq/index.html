@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>转盘决定一切！ · 自定义抽奖转盘</title>
+<style>
+  :root{
+    --bg1:#eef2ff; --bg2:#fdf2f8;
+    --card:#ffffff; --ink:#1f2540; --muted:#7b829c;
+    --line:#e9ecf5; --accent:#5b5bd6; --accent2:#8b5cf6;
+    --ok:#16a34a;
+    --shadow:0 18px 50px rgba(60,70,130,.12);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    padding:28px 18px 60px;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .logo{
+    width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+    box-shadow:0 8px 20px rgba(91,91,214,.35);font-size:22px
+  }
+  .brand h1{font-size:20px;margin:0;letter-spacing:.3px}
+  .brand p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+  .top-actions{display:flex;gap:10px}
+  .btn{
+    border:1px solid var(--line);background:#fff;color:var(--ink);
+    padding:9px 15px;border-radius:11px;font-size:13px;cursor:pointer;font-weight:600;
+    transition:.18s;display:inline-flex;align-items:center;gap:6px
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 8px 18px rgba(91,91,214,.25)}
+  .btn.primary:hover{color:#fff;box-shadow:0 10px 24px rgba(91,91,214,.35)}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+  .btn.danger{color:#e04f5f}
+  .btn.danger:hover{border-color:#e04f5f;color:#e04f5f}
+
+  .layout{display:grid;grid-template-columns:430px 1fr;gap:22px;align-items:start}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px}
+  .card + .card{margin-top:18px}
+  .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
+  .sec-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+  .sec-title .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .hint{font-size:11px;color:var(--muted);font-weight:400}
+
+  label.field{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600}
+  input[type=text],input[type=number],textarea{
+    width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+    font-size:13px;color:var(--ink);background:#fbfcff;outline:none;transition:.18s;font-family:inherit
+  }
+  input[type=text]:focus,input[type=number]:focus,textarea:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(91,91,214,.1)}
+
+  .opt-list{display:flex;flex-direction:column;gap:9px;margin-bottom:12px;max-height:330px;overflow:auto;padding-right:4px}
+  .opt-row{
+    display:grid;grid-template-columns:34px 1fr 78px 26px;gap:8px;align-items:center;
+    background:#fafbff;border:1px solid var(--line);border-radius:12px;padding:8px
+  }
+  .swatch{position:relative;width:34px;height:34px}
+  .swatch input[type=color]{
+    -webkit-appearance:none;appearance:none;width:34px;height:34px;border:none;border-radius:9px;
+    cursor:pointer;padding:0;background:none
+  }
+  .swatch input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+  .swatch input[type=color]::-webkit-color-swatch{border:none;border-radius:9px}
+  .swatch .reset{
+    position:absolute;right:-4px;top:-5px;width:15px;height:15px;border-radius:50%;
+    background:#fff;border:1px solid var(--line);font-size:10px;line-height:13px;text-align:center;
+    cursor:pointer;color:var(--muted);display:none
+  }
+  .swatch:hover .reset{display:block}
+  .opt-main{min-width:0}
+  .opt-main input{padding:8px 9px;font-size:13px}
+  .pct{font-size:10px;color:var(--muted);padding-left:3px}
+  .weight-box{position:relative}
+  .weight-box input{padding:8px 8px;font-size:12px;text-align:center}
+  .icon-btn{
+    width:26px;height:26px;border:none;background:transparent;color:#b6bcd0;cursor:pointer;
+    border-radius:7px;font-size:16px;line-height:1
+  }
+  .icon-btn:hover{background:#fee2e2;color:#e04f5f}
+  .add-row{display:flex;gap:8px}
+
+  .palette{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin-bottom:14px}
+  .palette input[type=color]{
+    -webkit-appearance:none;appearance:none;width:100%;height:32px;border:none;border-radius:8px;cursor:pointer;padding:0;background:none
+  }
+  .palette input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+  .palette input[type=color]::-webkit-color-swatch{border:none;border-radius:8px}
+  .themes{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+  .theme-btn{
+    border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 9px;cursor:pointer;
+    display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);transition:.15s
+  }
+  .theme-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .theme-btn i{width:9px;height:9px;border-radius:3px;display:block}
+  .mini-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mini-fields .color-line{display:flex;align-items:center;gap:8px}
+  .mini-fields input[type=color]{
+    -webkit-appearance:none;appearance:none;width:34px;height:34px;border:1px solid var(--line);
+    border-radius:9px;cursor:pointer;padding:2px;background:#fff
+  }
+  .mini-fields input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+  .mini-fields input[type=color]::-webkit-color-swatch{border:none;border-radius:6px}
+
+  .switch-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0}
+  .switch-row + .switch-row{border-top:1px dashed var(--line)}
+  .switch-info b{display:block;font-size:13px}
+  .switch-info span{font-size:11px;color:var(--muted)}
+  .switch{position:relative;width:42px;height:24px;flex:none}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{position:absolute;inset:0;background:#d8dce8;border-radius:24px;cursor:pointer;transition:.2s}
+  .slider:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 2px 5px rgba(0,0,0,.15)}
+  .switch input:checked + .slider{background:linear-gradient(135deg,var(--accent),var(--accent2))}
+  .switch input:checked + .slider:before{transform:translateX(18px)}
+
+  /* stage */
+  .stage-card{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 20px 28px;min-height:640px;position:relative;overflow:hidden}
+  .stage-card:before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.10),transparent 68%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+  .q-title{font-size:18px;font-weight:800;text-align:center;margin:0 0 4px;position:relative}
+  .q-sub{font-size:12px;color:var(--muted);margin-bottom:22px;position:relative}
+  .wheel-area{position:relative;width:min(400px,86vw);height:min(400px,86vw)}
+  .wheel-shadow{position:absolute;inset:-3.5%;border-radius:50%;background:#fff;box-shadow:0 16px 40px rgba(70,60,140,.18),0 0 0 6px rgba(255,255,255,.7);pointer-events:none}
+  #wheel{width:100%;height:100%;display:block;border-radius:50%;touch-action:manipulation}
+  .pointer{
+    position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;
+    border-left:clamp(10px,3.2vw,14px) solid transparent;
+    border-right:clamp(10px,3.2vw,14px) solid transparent;
+    border-top:clamp(20px,6.4vw,26px) solid #ff4757;
+    filter:drop-shadow(0 3px 4px rgba(0,0,0,.25));z-index:3;transition:border-top-color .2s
+  }
+  .hub{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:24%;height:24%;border-radius:50%;
+    border:clamp(3px,1.1vw,5px) solid #fff;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+    font-size:clamp(12px,4vw,16px);font-weight:800;cursor:pointer;z-index:4;box-shadow:0 8px 22px rgba(91,91,214,.4);
+    transition:transform .2s;letter-spacing:1px
+  }
+  .hub:hover{transform:translate(-50%,-50%) scale(1.05)}
+  .hub:disabled{cursor:not-allowed;opacity:.85}
+  .spin-bar{margin-top:26px;display:flex;gap:10px;align-items:center;position:relative;flex-wrap:wrap;justify-content:center}
+  .spin-bar .btn.primary{padding:12px 30px;font-size:14px}
+  .font-ctrl{display:flex;align-items:center;gap:7px;margin-top:14px;position:relative;flex-wrap:wrap;justify-content:center}
+  .font-ctrl .btn{padding:5px 10px;font-size:12px;min-width:34px}
+  .font-val{font-size:12px;font-weight:700;color:var(--accent);min-width:40px;text-align:center}
+  .result{
+    margin-top:18px;min-height:52px;padding:12px 22px;border-radius:14px;text-align:center;
+    font-size:14px;color:var(--muted);background:#f7f8fd;border:1px dashed var(--line);
+    position:relative;max-width:90%
+  }
+  .result b{color:var(--accent);font-size:18px}
+  .result.win{background:linear-gradient(135deg,#f0fdf4,#eff6ff);border:1px solid #bbf7d0;color:#166534}
+  .result.win b{color:#15803d;font-size:22px}
+
+  /* 配置库 */
+  .divider{height:1px;background:var(--line);margin:14px 0 12px}
+  .examples{display:flex;flex-wrap:wrap;gap:6px}
+  .example-btn{
+    border:1px solid var(--line);background:#fafbff;border-radius:8px;padding:7px 10px;
+    font-size:11px;color:var(--ink);cursor:pointer;transition:.15s;font-weight:600
+  }
+  .example-btn:hover{border-color:var(--accent);color:var(--accent);background:#f5f5ff;transform:translateY(-1px)}
+  .saved-list{display:flex;flex-direction:column;gap:7px;max-height:230px;overflow:auto;padding-right:3px}
+  .saved-item{
+    display:flex;align-items:center;gap:7px;background:#fafbff;border:1px solid var(--line);
+    border-radius:10px;padding:8px
+  }
+  .saved-item .info{flex:1;min-width:0}
+  .saved-item .info b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .saved-item .info span{font-size:10px;color:var(--muted)}
+  .saved-item .btn{padding:5px 8px;font-size:11px;flex:none}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(24,28,50,.5);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:20px;width:min(520px,100%);padding:24px;box-shadow:0 25px 70px rgba(0,0,0,.25)}
+  .modal h3{margin:0 0 6px;font-size:17px}
+  .modal p{margin:0 0 14px;font-size:12px;color:var(--muted);line-height:1.6}
+  .modal textarea{min-height:180px;resize:vertical;font-family:inherit;line-height:1.7}
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+
+  .confetti{position:fixed;top:-20px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 2.2s ease-in forwards}
+  @keyframes fall{
+    0%{transform:translateY(-20px) rotate(0);opacity:1}
+    100%{transform:translateY(105vh) translateX(var(--dx)) rotate(var(--rot));opacity:0}
+  }
+  .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:#1f2540;color:#fff;padding:11px 20px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:70}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- 移动端适配 ---------- */
+  @media(max-width:600px){
+    body{padding:14px 10px 44px}
+    header.top{gap:12px;margin-bottom:16px}
+    .brand .logo{width:38px;height:38px;font-size:19px;border-radius:11px}
+    .brand h1{font-size:17px}
+    .brand p{font-size:11px}
+    .top-actions{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+    .top-actions .btn{padding:9px 3px;font-size:11px;justify-content:center}
+    .card{padding:15px;border-radius:16px}
+    .card + .card{margin-top:12px}
+    .opt-list{max-height:290px}
+    .opt-row{grid-template-columns:32px 1fr 66px 24px;gap:6px;padding:7px}
+    .swatch,.swatch input[type=color]{width:32px;height:32px}
+    .opt-main input{padding:8px;font-size:12px}
+    .weight-box input{font-size:11px;padding:8px 4px}
+    .palette{grid-template-columns:repeat(4,1fr);gap:8px}
+    .palette input[type=color]{height:34px}
+    .mini-fields{gap:10px}
+    .stage-card{padding:22px 12px 18px;min-height:0}
+    .stage-card:before{width:110%;height:auto;aspect-ratio:1}
+    .q-title{font-size:16px}
+    .q-sub{font-size:11px;margin-bottom:16px}
+    .spin-bar{margin-top:20px;gap:8px}
+    .spin-bar .btn{padding:11px 18px;font-size:13px}
+    .font-ctrl{margin-top:11px;gap:5px}
+    .font-ctrl .btn{padding:5px 8px;font-size:11px}
+    .saved-item{flex-wrap:wrap}
+    .saved-item .info{flex-basis:100%}
+    .result{font-size:13px;padding:10px 14px;margin-top:14px}
+    .result.win b{font-size:19px}
+    .modal{padding:18px}
+    .modal-actions{flex-wrap:wrap}
+    .modal-actions .btn{flex:1;justify-content:center}
+  }
+  @media(max-width:380px){
+    .top-actions{grid-template-columns:repeat(3,1fr)}
+    .top-actions .btn{font-size:10px;padding:8px 2px}
+    .opt-row{grid-template-columns:30px 1fr 56px 22px;gap:4px}
+    .mini-fields{grid-template-columns:1fr}
+    .themes{gap:5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🎡</div>
+      <div><h1>转盘决定一切！</h1><p>自定义问题 · 选项 · 权重 · 配色，一键决定</p></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn ghost" id="resetBtn">↺ 恢复默认</button>
+      <button class="btn" id="exportBtn">导出配置</button>
+      <button class="btn primary" id="importBtn">导入配置</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- 左侧控制面板 -->
+    <div>
+      <div class="card">
+        <div class="sec-head"><div class="sec-title"><span class="dot"></span>转盘问题</div></div>
+        <label class="field" for="question">标题 / 要问的问题</label>
+        <input type="text" id="question" placeholder="例如：今天吃什么？">
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-title"><span class="dot"></span>选项与权重 <span class="hint">(<span id="optCount">0</span> 项)</span></div>
+          <button class="btn sm" id="batchBtn">✚ 批量添加</button>
+        </div>
+        <div class="opt-list" id="optList"></div>
+        <div class="add-row">
+          <input type="text" id="newName" placeholder="新选项名称" style="flex:1">
+          <input type="number" id="newWeight" placeholder="权重" value="1" min="0" step="0.1" style="width:80px">
+          <button class="btn primary sm" id="addBtn">添加</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><div class="sec-title"><span class="dot"></span>轮盘配色</div><span class="hint">选项未单独设色时按此循环</span></div>
+        <div class="palette" id="palette"></div>
+        <div class="themes" id="themes"></div>
+        <div class="mini-fields">
+          <div>
+            <label class="field">指针颜色</label>
+            <div class="color-line"><input type="color" id="pointerColor"><span class="hint" id="pointerHex"></span></div>
+          </div>
+          <div>
+            <label class="field">文字颜色</label>
+            <div class="color-line"><input type="color" id="textColor"><span class="hint" id="textHex"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><div class="sec-title"><span class="dot"></span>显示设置</div></div>
+        <div class="switch-row">
+          <div class="switch-info"><b>显示概率</b><span>在选项列表中显示中签概率</span></div>
+          <label class="switch"><input type="checkbox" id="showPct" checked><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-title"><span class="dot"></span>配置 JSON</div>
+          <div style="display:flex;gap:6px">
+            <button class="btn sm" id="jsonRefresh">载入当前</button>
+            <button class="btn primary sm" id="jsonApply">应用配置</button>
+          </div>
+        </div>
+        <textarea id="jsonBox" style="min-height:150px;font-family:Consolas,Monaco,monospace;font-size:11px;line-height:1.5"></textarea>
+        <div class="hint" style="margin-top:6px">直接粘贴配置 JSON，点「应用配置」即可生效</div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head"><div class="sec-title"><span class="dot"></span>配置库</div><span class="hint">示例 + 本地保存</span></div>
+        <div class="hint" style="margin-bottom:7px">示例配置 · 点击直接加载</div>
+        <div class="examples" id="examples"></div>
+        <div class="divider"></div>
+        <div class="hint" style="margin-bottom:7px">我的配置 · 保存在本机浏览器</div>
+        <div class="add-row" style="margin-bottom:10px">
+          <input type="text" id="cfgName" placeholder="给当前配置起个名字" style="flex:1">
+          <button class="btn primary sm" id="cfgSave">保存</button>
+        </div>
+        <div class="saved-list" id="savedList"></div>
+      </div>
+    </div>
+
+    <!-- 右侧转盘 -->
+    <div class="card stage-card">
+      <h2 class="q-title" id="stageQuestion">选哪个</h2>
+      <div class="q-sub">点击中心按钮开始转动 · 权重越高越容易被选中</div>
+      <div class="wheel-area">
+        <div class="wheel-shadow"></div>
+        <canvas id="wheel" width="800" height="800"></canvas>
+        <div class="pointer" id="pointer"></div>
+        <button class="hub" id="hub">开始</button>
+      </div>
+      <div class="spin-bar">
+        <button class="btn primary" id="spinBtn">🎯 开始抽奖</button>
+        <button class="btn" id="luckyBtn">🎲 随机转一次</button>
+      </div>
+      <div class="font-ctrl">
+        <span class="hint">扇区文字</span>
+        <button class="btn sm" id="fontMinus" title="缩小文字">A−</button>
+        <span class="font-val" id="fontVal">100%</span>
+        <button class="btn sm" id="fontPlus" title="放大文字">A＋</button>
+        <button class="btn sm ghost" id="fontReset" title="重置为自适应">重置</button>
+      </div>
+      <div class="result" id="result">准备好了吗？点击按钮试试手气 ✨</div>
+    </div>
+  </div>
+</div>
+
+<!-- 批量添加弹窗 -->
+<div class="overlay" id="batchOverlay">
+  <div class="modal">
+    <h3>批量添加选项</h3>
+    <p>每行一个选项。可用逗号、空格、竖线或 Tab 分隔权重，例如：<code>火锅, 3</code> 或 <code>烧烤 2</code>；不写权重默认为 1。</p>
+    <textarea id="batchText" placeholder="火锅, 3&#10;烧烤 2&#10;日料|1&#10;川菜&#10;外卖, 4"></textarea>
+    <div class="modal-actions">
+      <button class="btn" id="batchCancel">取消</button>
+      <button class="btn" id="batchAppend">追加到现有</button>
+      <button class="btn primary" id="batchReplace">替换全部</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导入弹窗 -->
+<div class="overlay" id="importOverlay">
+  <div class="modal">
+    <h3>导入配置</h3>
+    <p>粘贴之前导出的 JSON 配置。</p>
+    <textarea id="importText" placeholder='{"question":"...","options":[...]}'></textarea>
+    <div class="modal-actions">
+      <button class="btn" id="importCancel">取消</button>
+      <button class="btn primary" id="importDo">导入</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  const TAU = Math.PI * 2;
+  const $ = s => document.querySelector(s);
+  const uid = () => Math.random().toString(36).slice(2, 9);
+
+  const DEFAULT = {
+    question: "选哪个",
+    options: [
+      { id: "9tmg10p", name: "黑", weight: 1, color: "#080707" },
+      { id: "5b5pw8t", name: "灰", weight: 1, color: "#a5a9b1" },
+      { id: "07zyjr7", name: "蓝", weight: 1, color: "#3dc5ff" }
+    ],
+    palette: ["#FF6B6B","#FFA94D","#FFD43B","#51CF66","#22B8CF","#4263EB","#845EF7","#F06595"],
+    pointerColor: "#ff4757",
+    textColor: "#ffffff",
+    hideWeight: false,
+    showPct: true,
+    textScale: 1
+  };
+
+  const THEMES = [
+    { name: "活力", colors: ["#FF6B6B","#FFA94D","#FFD43B","#51CF66","#22B8CF","#4263EB","#845EF7","#F06595"] },
+    { name: "马卡龙", colors: ["#FFB3BA","#FFDFBA","#FFFFBA","#BAFFC9","#BAE1FF","#E8BAFF","#FFC9DE","#C9F0FF"] },
+    { name: "冷调", colors: ["#0EA5E9","#0284C7","#2563EB","#4F46E5","#7C3AED","#9333EA","#0891B2","#14B8A6"] },
+    { name: "大地", colors: ["#D97706","#B45309","#92400E","#65A30D","#15803D","#0F766E","#A16207","#78716C"] },
+    { name: "糖果", colors: ["#FF4785","#FF9F1C","#FEE440","#00D68F","#00B2FF","#7B61FF","#FF5F8F","#00C2A8"] },
+  ];
+
+  const EXAMPLES = [
+    {
+      name: "今天吃什么",
+      config: {
+        question: "今天吃什么？",
+        options: [
+          { name: "火锅", weight: 3, color: "#FF6B6B" },
+          { name: "烧烤", weight: 2, color: "#FFA94D" },
+          { name: "日料", weight: 1, color: "#22B8CF" },
+          { name: "川菜", weight: 2, color: "#845EF7" },
+          { name: "点外卖", weight: 4, color: "#51CF66" }
+        ]
+      }
+    },
+    {
+      name: "转盘决定一切！",
+      config: {
+        question: "选哪个",
+        options: [
+          { name: "黑", weight: 1, color: "#080707" },
+          { name: "灰", weight: 1, color: "#a5a9b1" },
+          { name: "蓝", weight: 1, color: "#3dc5ff" }
+        ]
+      }
+    },
+    {
+      name: "周末去哪玩",
+      config: {
+        question: "这个周末去哪玩？",
+        options: [
+          { name: "看电影", weight: 2 },
+          { name: "去爬山", weight: 1 },
+          { name: "逛商场", weight: 2 },
+          { name: "在家躺平", weight: 5 },
+          { name: "约朋友", weight: 2 }
+        ],
+        palette: ["#FFB3BA","#FFDFBA","#FFFFBA","#BAFFC9","#BAE1FF","#E8BAFF","#FFC9DE","#C9F0FF"],
+        textColor: "#333333"
+      }
+    },
+    {
+      name: "幸运抽奖",
+      config: {
+        question: "抽取你的奖项",
+        options: [
+          { name: "一等奖", weight: 1, color: "#FFD43B" },
+          { name: "二等奖", weight: 3, color: "#FFA94D" },
+          { name: "三等奖", weight: 6, color: "#66D9E8" },
+          { name: "谢谢参与", weight: 15, color: "#DEE2E6" }
+        ],
+        palette: ["#FFD43B","#FFA94D","#66D9E8","#DEE2E6"],
+        textColor: "#1f2540",
+        hideWeight: true
+      }
+    }
+  ];
+
+  const STORE_KEY = "wheelSpinnerConfigV2";
+  const CFG_STORE_KEY = "wheelSpinnerSavedConfigsV1";
+  let state = load() || clone(DEFAULT);
+  let savedConfigs = loadSaved();
+  let rotation = 0, spinning = false;
+
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function load(){
+    try{ const s = localStorage.getItem(STORE_KEY); return s ? JSON.parse(s) : null; }catch(e){ return null; }
+  }
+  function save(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+  function loadSaved(){
+    try{
+      const raw = localStorage.getItem(CFG_STORE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+  function persistSaved(){
+    try{ localStorage.setItem(CFG_STORE_KEY, JSON.stringify(savedConfigs)); }catch(e){}
+  }
+  function nowStr(){
+    const d = new Date();
+    const p = n => String(n).padStart(2,"0");
+    return `${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+  function toast(msg){
+    const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(t._timer); t._timer = setTimeout(()=>t.classList.remove("show"), 2000);
+  }
+  function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function fmtNum(n){ return Number.isInteger(n) ? String(n) : String(+Number(n).toFixed(2)); }
+  function totalWeight(){ return state.options.reduce((s,o)=>s + (parseFloat(o.weight)||0), 0); }
+  function effColor(i){ return state.options[i].color || state.palette[i % state.palette.length]; }
+
+  /* ---------- 渲染控件 ---------- */
+  function renderOptions(){
+    const list = $("#optList");
+    list.innerHTML = state.options.map((o,i)=>`
+      <div class="opt-row" data-id="${o.id}">
+        <div class="swatch">
+          <input type="color" class="opt-color" value="${effColor(i)}" title="设置该选项颜色">
+          <span class="reset" title="恢复轮盘配色">↺</span>
+        </div>
+        <div class="opt-main">
+          <input type="text" class="opt-name" value="${esc(o.name)}" placeholder="选项名称">
+          <div class="pct" data-pct="${o.id}"></div>
+        </div>
+        <div class="weight-box"><input type="number" class="opt-weight" value="${esc(o.weight)}" min="0" step="0.1" title="权重"></div>
+        <button class="icon-btn opt-del" title="删除">×</button>
+      </div>`).join("");
+    $("#optCount").textContent = state.options.length;
+    updatePcts();
+    draw();
+  }
+
+  function updatePcts(){
+    const total = totalWeight();
+    document.querySelectorAll("[data-pct]").forEach(el=>{
+      const o = state.options.find(x=>x.id===el.dataset.pct);
+      if(!o) return;
+      el.textContent = $("#showPct").checked
+        ? (total>0 ? "中签率 " + ((o.weight/total)*100).toFixed(1) + "%" : "权重 0")
+        : "";
+    });
+  }
+
+  function renderPalette(){
+    $("#palette").innerHTML = state.palette.map((c,i)=>
+      `<input type="color" data-pi="${i}" value="${c}" title="轮盘颜色 ${i+1}">`).join("");
+    $("#themes").innerHTML = THEMES.map((t,i)=>
+      `<button class="theme-btn" data-ti="${i}">${t.colors.slice(0,5).map(c=>`<i style="background:${c}"></i>`).join("")}${t.name}</button>`).join("");
+  }
+
+  function renderSettings(){
+    $("#question").value = state.question;
+    $("#pointerColor").value = state.pointerColor;
+    $("#textColor").value = state.textColor;
+    $("#pointerHex").textContent = state.pointerColor.toUpperCase();
+    $("#textHex").textContent = state.textColor.toUpperCase();
+    $("#showPct").checked = !!state.showPct;
+    $("#pointer").style.borderTopColor = state.pointerColor;
+    refreshFontVal();
+    $("#stageQuestion").textContent = state.question || "转盘决定一切！";
+  }
+  function refreshFontVal(){
+    const el = $("#fontVal");
+    if(el) el.textContent = Math.round((state.textScale||1)*100)+"%";
+  }
+  function setTextScale(v){
+    state.textScale = Math.min(2.2, Math.max(0.6, Math.round(v*10)/10));
+    refreshFontVal(); save(); draw();
+  }
+
+  function refreshJsonBox(){
+    const box = $("#jsonBox");
+    if(box) box.value = JSON.stringify(state, null, 2);
+  }
+  function normalizeConfig(o){
+    const c = Object.assign(clone(DEFAULT), o);
+    c.options = (c.options||[]).map(x=>({
+      id: x.id||uid(),
+      name: String(x.name||""),
+      weight: Math.max(0, parseFloat(x.weight)||0),
+      color: x.color||""
+    }));
+    if(!Array.isArray(c.palette)||!c.palette.length) c.palette = clone(DEFAULT.palette);
+    c.textScale = Math.min(2.2, Math.max(0.6, parseFloat(c.textScale)||1));
+    return c;
+  }
+  function applyConfig(o, msg){
+    state = normalizeConfig(o);
+    rotation = 0; setAngle(false);
+    renderPalette(); renderSettings(); renderOptions(); refreshJsonBox(); save();
+    if(msg) toast(msg);
+  }
+  function applyJson(){
+    try{
+      const o = JSON.parse($("#jsonBox").value);
+      if(!o || !Array.isArray(o.options)) throw new Error("bad");
+      applyConfig(o, "配置已应用");
+    }catch(err){ toast("应用失败：JSON 格式不正确"); }
+  }
+  function renderExamples(){
+    $("#examples").innerHTML = EXAMPLES.map((ex,i)=>
+      `<button class="example-btn" data-ei="${i}">${esc(ex.name)}</button>`).join("");
+  }
+  function renderSaved(){
+    const el = $("#savedList");
+    if(!savedConfigs.length){ el.innerHTML = '<div class="hint">还没有保存的配置，起个名字点「保存」吧</div>'; return; }
+    el.innerHTML = savedConfigs.map(c=>`
+      <div class="saved-item" data-id="${c.id}">
+        <div class="info"><b>${esc(c.name)}</b><span>${(c.config.options||[]).length} 个选项 · ${esc(c.savedAt||"")}</span></div>
+        <button class="btn sm act-load">加载</button>
+        <button class="btn sm danger act-del" title="删除">×</button>
+      </div>`).join("");
+  }
+
+  /* ---------- 绘制转盘 ---------- */
+  const canvas = $("#wheel"), ctx = canvas.getContext("2d");
+
+  // 用 CSS transform 驱动旋转：由合成器执行，在预览面板/后台标签页里也不会被节流卡住
+  function setAngle(animate){
+    canvas.style.transition = animate ? "transform 4.6s cubic-bezier(.12,.82,.12,1)" : "none";
+    void canvas.offsetWidth; // 强制回流，确保 transition 生效后再改变 transform
+    canvas.style.transform = `rotate(${rotation}rad)`;
+  }
+
+  function draw(){
+    const W = canvas.width, R = W/2, cx = R, cy = R;
+    ctx.clearRect(0,0,W,W);
+    const opts = state.options;
+    const total = totalWeight();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    let start = -Math.PI/2;
+    if(total <= 0){
+      // 全部权重为0时，等分显示
+      const n = Math.max(opts.length,1), a = TAU/n;
+      opts.forEach((o,i)=>{ drawWedge(start,a,effColor(i),i); start+=a; });
+    }else{
+      opts.forEach((o,i)=>{
+        const w = parseFloat(o.weight)||0;
+        const a = w/total*TAU;
+        if(a > 0) drawWedge(start,a,effColor(i),i,true);
+        start += a;
+      });
+    }
+    ctx.restore();
+
+    function drawWedge(a0, span, color, i, withLabel){
+      ctx.beginPath();
+      ctx.moveTo(0,0);
+      ctx.arc(0,0,R-2,a0,a0+span);
+      ctx.closePath();
+      ctx.fillStyle = color; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.65)"; ctx.lineWidth = 3; ctx.stroke();
+
+      if(withLabel){
+        const mid = a0 + span/2;
+        const name = String(opts[i].name||"").trim() || "未命名";
+        const short = name.length>7 ? name.slice(0,7)+"…" : name;
+        const label = short;
+        drawLabel(label, mid, R, i, Math.abs(span));
+      }
+    }
+    function drawLabel(text, mid, R, i, segAngle){
+      // 字号受三重约束：用户缩放、扇区弧高、可用半径长度，避免放大后糊成一片
+      const scale = state.textScale || 1;
+      const maxByArc = 2*(R-46)*Math.sin(Math.max(0.04, segAngle)/2)*0.9;
+      let units = 0;
+      for(const ch of text) units += /[\u4e00-\u9fff]/.test(ch) ? 1 : 0.55;
+      const maxByLen = (R-70)/Math.max(1, units);
+      const size = Math.max(11, Math.min(30*scale, maxByArc, maxByLen));
+      ctx.save();
+      ctx.rotate(mid);
+      ctx.translate(R - 46, 0);
+      if(Math.cos(mid) < 0){ ctx.rotate(Math.PI); ctx.textAlign = "left"; }
+      else { ctx.textAlign = "right"; }
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = state.textColor;
+      ctx.font = `bold ${size}px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif`;
+      ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = 4;
+      ctx.fillText(text, 0, 0);
+      ctx.restore();
+    }
+    updatePcts();
+  }
+
+  /* ---------- 抽奖 ---------- */
+  function pickWinner(){
+    const pool = state.options.filter(o => (parseFloat(o.weight)||0) > 0);
+    if(!pool.length) return -1;
+    const total = pool.reduce((s,o)=>s+parseFloat(o.weight),0);
+    let r = Math.random()*total, acc = 0;
+    for(let i=0;i<pool.length;i++){ acc += parseFloat(pool[i].weight); if(r <= acc) return state.options.indexOf(pool[i]); }
+    return state.options.indexOf(pool[pool.length-1]);
+  }
+
+  function spin(){
+    if(spinning) return;
+    const idx = pickWinner();
+    if(idx < 0){ toast("请至少设置一个权重大于 0 的选项"); return; }
+    spinning = true;
+    $("#hub").disabled = true; $("#spinBtn").disabled = true;
+    $("#hub").textContent = "···";
+    $("#result").className = "result";
+    $("#result").textContent = "转盘转动中…";
+
+    const all = state.options;
+    const total = totalWeight();
+    let before = 0;
+    for(let i=0;i<idx;i++) before += parseFloat(all[i].weight)||0;
+    const midLocal = -Math.PI/2 + (before + (parseFloat(all[idx].weight)||0)/2)/total*TAU;
+    let target = -Math.PI/2 - midLocal;
+    target = ((target % TAU) + TAU) % TAU;
+
+    const curMod = ((rotation % TAU)+TAU)%TAU;
+    const delta = ((target - curMod)+TAU)%TAU;
+    const turns = 7 + Math.floor(Math.random()*3);
+    const to = rotation + turns*TAU + delta;
+    rotation = to;
+    setAngle(true);
+    $("#result").textContent = "转盘转动中…";
+
+    let done = false;
+    function finish(){
+      if(done) return;
+      done = true;
+      canvas.removeEventListener("transitionend", onEnd);
+      rotation = ((to % TAU)+TAU)%TAU;
+      setAngle(false);
+      spinning = false;
+      $("#hub").disabled = false; $("#spinBtn").disabled = false;
+      $("#hub").textContent = "开始";
+      const name = state.options[idx].name || "未命名";
+      const p = total>0 ? ((state.options[idx].weight/total)*100).toFixed(1) : "0";
+      $("#result").className = "result win";
+      $("#result").innerHTML = `🎉 结果是：<b>${esc(name)}</b><br><span style="font-size:11px">本次中奖概率约 ${p}%</span>`;
+      confetti();
+    }
+    function onEnd(e){ if(e.propertyName === "transform") finish(); }
+    canvas.addEventListener("transitionend", onEnd);
+    setTimeout(finish, 5200);
+  }
+
+  function confetti(){
+    const colors = state.palette.concat(["#ffffff"]);
+    for(let i=0;i<70;i++){
+      const d = document.createElement("div");
+      d.className = "confetti";
+      d.style.background = colors[i % colors.length];
+      d.style.left = Math.random()*100+"%";
+      d.style.animationDelay = (Math.random()*0.35)+"s";
+      d.style.setProperty("--dx", (Math.random()*240-120)+"px");
+      d.style.setProperty("--rot", (Math.random()*900-450)+"deg");
+      document.body.appendChild(d);
+      setTimeout(()=>d.remove(), 2800);
+    }
+  }
+
+  /* ---------- 事件绑定 ---------- */
+  $("#question").addEventListener("input", e=>{
+    state.question = e.target.value;
+    $("#stageQuestion").textContent = state.question || "转盘决定一切！";
+    save();
+  });
+
+  $("#optList").addEventListener("input", e=>{
+    const row = e.target.closest(".opt-row"); if(!row) return;
+    const opt = state.options.find(o=>o.id===row.dataset.id); if(!opt) return;
+    if(e.target.classList.contains("opt-name")){ opt.name = e.target.value; }
+    else if(e.target.classList.contains("opt-weight")){ opt.weight = Math.max(0, parseFloat(e.target.value)||0); }
+    else if(e.target.classList.contains("opt-color")){ opt.color = e.target.value; }
+    save(); draw();
+  });
+  $("#optList").addEventListener("click", e=>{
+    const row = e.target.closest(".opt-row"); if(!row) return;
+    const opt = state.options.find(o=>o.id===row.dataset.id); if(!opt) return;
+    if(e.target.classList.contains("opt-del")){
+      state.options = state.options.filter(o=>o.id!==opt.id); renderOptions(); save();
+    }else if(e.target.classList.contains("reset")){
+      opt.color = ""; renderOptions(); save();
+    }
+  });
+
+  function addOption(name, weight){
+    state.options.push({ id: uid(), name: name||"新选项", weight: Math.max(0, parseFloat(weight)||0), color: "" });
+    renderOptions(); save();
+  }
+  $("#addBtn").addEventListener("click", ()=>{
+    const n = $("#newName").value.trim(); if(!n){ toast("请输入选项名称"); return; }
+    addOption(n, $("#newWeight").value);
+    $("#newName").value = ""; $("#newWeight").value = "1"; $("#newName").focus();
+  });
+  $("#newName").addEventListener("keydown", e=>{ if(e.key==="Enter") $("#addBtn").click(); });
+
+  $("#palette").addEventListener("input", e=>{
+    const i = e.target.dataset.pi; if(i===undefined) return;
+    state.palette[+i] = e.target.value;
+    state.options.forEach(o=>{ if(!o.color) {} });
+    save(); draw();
+  });
+  $("#themes").addEventListener("click", e=>{
+    const b = e.target.closest(".theme-btn"); if(!b) return;
+    state.palette = clone(THEMES[+b.dataset.ti].colors);
+    renderPalette(); save(); draw(); toast("已切换配色：" + THEMES[+b.dataset.ti].name);
+  });
+
+  $("#pointerColor").addEventListener("input", e=>{
+    state.pointerColor = e.target.value; $("#pointerHex").textContent = e.target.value.toUpperCase();
+    $("#pointer").style.borderTopColor = e.target.value; save();
+  });
+  $("#textColor").addEventListener("input", e=>{
+    state.textColor = e.target.value; $("#textHex").textContent = e.target.value.toUpperCase(); save(); draw();
+  });
+  $("#showPct").addEventListener("change", e=>{ state.showPct = e.target.checked; save(); updatePcts(); });
+
+  $("#hub").addEventListener("click", spin);
+  $("#spinBtn").addEventListener("click", spin);
+  $("#luckyBtn").addEventListener("click", spin);
+
+  /* 批量添加 */
+  function parseBatch(text){
+    return text.split(/\n+/).map(l=>l.trim()).filter(Boolean).map(line=>{
+      const parts = line.split(/[,，|\t ]+/).filter(Boolean);
+      const name = parts[0];
+      const w = parts.length>1 ? parseFloat(parts[1]) : 1;
+      return { name, weight: (isFinite(w)&&w>=0) ? w : 1 };
+    });
+  }
+  $("#batchBtn").addEventListener("click", ()=>{ $("#batchText").value=""; $("#batchOverlay").classList.add("show"); });
+  $("#batchCancel").addEventListener("click", ()=>$("#batchOverlay").classList.remove("show"));
+  $("#batchOverlay").addEventListener("click", e=>{ if(e.target===$("#batchOverlay")) $("#batchOverlay").classList.remove("show"); });
+  $("#batchAppend").addEventListener("click", ()=>{
+    const arr = parseBatch($("#batchText").value);
+    if(!arr.length){ toast("没有解析到有效选项"); return; }
+    arr.forEach(x=>state.options.push({id:uid(),name:x.name,weight:x.weight,color:""}));
+    renderOptions(); save(); $("#batchOverlay").classList.remove("show"); toast(`成功添加 ${arr.length} 个选项`);
+  });
+  $("#batchReplace").addEventListener("click", ()=>{
+    const arr = parseBatch($("#batchText").value);
+    if(!arr.length){ toast("没有解析到有效选项"); return; }
+    state.options = arr.map(x=>({id:uid(),name:x.name,weight:x.weight,color:""}));
+    renderOptions(); save(); $("#batchOverlay").classList.remove("show"); toast(`已替换为 ${arr.length} 个选项`);
+  });
+
+  /* 文字缩放 */
+  $("#fontMinus").addEventListener("click", ()=>setTextScale((state.textScale||1)-0.15));
+  $("#fontPlus").addEventListener("click", ()=>setTextScale((state.textScale||1)+0.15));
+  $("#fontReset").addEventListener("click", ()=>setTextScale(1));
+
+  /* 配置库：示例 + 本地保存 */
+  $("#examples").addEventListener("click", e=>{
+    const b = e.target.closest(".example-btn"); if(!b) return;
+    const ex = EXAMPLES[+b.dataset.ei];
+    applyConfig(clone(ex.config), `已加载示例：${ex.name}`);
+    $("#cfgName").value = ex.name;
+  });
+  $("#cfgSave").addEventListener("click", ()=>{
+    const name = $("#cfgName").value.trim() || "未命名配置";
+    const cfg = clone(state);
+    const exist = savedConfigs.find(c=>c.name===name);
+    if(exist){ exist.config = cfg; exist.savedAt = nowStr(); toast(`已更新「${name}」`); }
+    else { savedConfigs.unshift({id:uid(),name,savedAt:nowStr(),config:cfg}); toast(`已保存「${name}」`); }
+    persistSaved(); renderSaved();
+  });
+  $("#cfgName").addEventListener("keydown", e=>{ if(e.key==="Enter") $("#cfgSave").click(); });
+  $("#savedList").addEventListener("click", e=>{
+    const row = e.target.closest(".saved-item"); if(!row) return;
+    const c = savedConfigs.find(x=>x.id===row.dataset.id); if(!c) return;
+    if(e.target.classList.contains("act-load")){
+      applyConfig(clone(c.config), `已加载「${c.name}」`);
+      $("#cfgName").value = c.name;
+    }else if(e.target.classList.contains("act-del")){
+      if(!confirm(`确定删除配置「${c.name}」吗？`)) return;
+      savedConfigs = savedConfigs.filter(x=>x.id!==c.id);
+      persistSaved(); renderSaved(); toast("已删除");
+    }
+  });
+
+  /* 配置 JSON 面板 / 导入导出 / 重置 */
+  $("#jsonRefresh").addEventListener("click", refreshJsonBox);
+  $("#jsonApply").addEventListener("click", applyJson);
+  $("#exportBtn").addEventListener("click", ()=>{
+    const text = JSON.stringify(state, null, 2);
+    if(navigator.clipboard){
+      navigator.clipboard.writeText(text).then(()=>toast("配置已复制到剪贴板")).catch(()=>prompt("复制以下配置：", text));
+    }else prompt("复制以下配置：", text);
+  });
+  $("#importBtn").addEventListener("click", ()=>{ $("#importText").value=""; $("#importOverlay").classList.add("show"); });
+  $("#importCancel").addEventListener("click", ()=>$("#importOverlay").classList.remove("show"));
+  $("#importOverlay").addEventListener("click", e=>{ if(e.target===$("#importOverlay")) $("#importOverlay").classList.remove("show"); });
+  $("#importDo").addEventListener("click", ()=>{
+    try{
+      const o = JSON.parse($("#importText").value);
+      if(!o || !Array.isArray(o.options)) throw new Error("bad");
+      applyConfig(o, "配置导入成功");
+      $("#importOverlay").classList.remove("show");
+    }catch(err){ toast("导入失败：JSON 格式不正确"); }
+  });
+  $("#resetBtn").addEventListener("click", ()=>{
+    if(!confirm("确定恢复默认配置吗？当前设置将被覆盖。")) return;
+    state = clone(DEFAULT); rotation = 0; setAngle(false);
+    refreshJsonBox(); renderPalette(); renderSettings(); renderOptions(); save(); toast("已恢复默认配置");
+  });
+
+  /* ---------- 启动 ---------- */
+  renderPalette();
+  renderSettings();
+  renderOptions();
+  renderExamples();
+  renderSaved();
+  setAngle(false);
+  refreshJsonBox();
+})();
+</script>
+</body>
+</html>
